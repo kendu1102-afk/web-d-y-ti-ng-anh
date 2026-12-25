@@ -1,0 +1,64 @@
+import type { Level } from "@/lib/types";
+
+export type LevelInfo = {
+  code: Level; name: string; title: string; status: "full" | "sample"; outcomes: string[];
+  grammar: string[]; pronunciation: string[]; listening: string; speaking: string; reading: string; writing: string;
+  topics: string[]; planned: string[]; pass: string; hours: string;
+};
+/** status = "full": đủ bài để học hết cấp theo lộ trình cốt lõi; "sample": mới có bài mẫu, phần còn lại đang biên soạn (planned). */
+export const LEVEL_INFO: LevelInfo[] = [
+  { code: "pre-a1", name: "Pre-A1", title: "Hoàn toàn mất gốc", status: "full",
+    outcomes: ["Nhận biết chữ cái và âm đầu", "Nghe hiểu và nói được khoảng 100 từ quen thuộc", "Chào hỏi, nói tên, tuổi bằng câu ngắn"],
+    grammar: ["This is... / It's...", "I am...", "I like...", "Số ít và số nhiều"], pronunciation: ["Âm đầu của từ", "Âm cuối /t/ /k/ /s/", "/æ/ và /e/"],
+    listening: "Nghe từ và câu 2-5 từ, chọn hình", speaking: "Nhắc lại, trả lời một từ hoặc câu ngắn", reading: "Nhận mặt chữ, đọc từ đơn", writing: "Ghép chữ cái thành từ",
+    topics: ["Chữ cái", "Màu sắc", "Số đếm", "Động vật", "Trái cây", "Chào hỏi", "Gia đình", "Đồ vật", "Hành động"], planned: [],
+    pass: "Hoàn thành ít nhất 80% bài học và đạt từ 70% bài kiểm tra cuối cấp", hours: "30-60 giờ tham khảo" },
+  { code: "a1", name: "A1", title: "Beginner - Cơ bản", status: "full",
+    outcomes: ["Giới thiệu bản thân và hỏi người khác", "Nói về thói quen, nhà cửa, ăn uống, thời gian", "Mua sắm, gọi món, hỏi đường đơn giản"],
+    grammar: ["Động từ to be", "Hiện tại đơn", "There is / There are", "Can / Can't", "Hiện tại tiếp diễn", "Giới từ nơi chốn"], pronunciation: ["-teen và -ty", "Âm cuối -s", "/θ/ và /ð/", "Trọng âm từ"],
+    listening: "Hội thoại ngắn, nói chậm và rõ", speaking: "Hỏi đáp về nhu cầu hằng ngày", reading: "Đoạn văn 40-80 từ, bảng hiệu, thực đơn", writing: "Viết 3-5 câu về bản thân",
+    topics: ["Bản thân", "Số và tuổi", "Thời gian", "Ngày thường", "Nhà cửa", "Đồ ăn", "Khả năng", "Mua sắm", "Đường đi"], planned: [],
+    pass: "Hoàn thành ít nhất 80% bài học và đạt từ 70% bài kiểm tra cuối cấp", hours: "90-100 giờ tham khảo" },
+  { code: "a2", name: "A2", title: "Elementary - Sơ cấp", status: "sample",
+    outcomes: ["Kể chuyện đã xảy ra", "Nói kế hoạch tương lai", "Xử lý tình huống du lịch thông thường"],
+    grammar: ["Quá khứ đơn", "Be going to", "So sánh hơn và nhất", "Some / any / much / many"], pronunciation: ["Đuôi -ed /t/ /d/ /ɪd/", "Nối âm cơ bản"],
+    listening: "Thông báo, hội thoại đời thường", speaking: "Kể lại sự việc 1 phút", reading: "Email, bài ngắn 100-150 từ", writing: "Email thân mật 50-80 từ",
+    topics: ["Du lịch", "Kỷ niệm", "Sức khỏe", "Thời tiết"], planned: ["Kế hoạch cuối tuần (be going to)", "So sánh hai thành phố", "Đi khám bệnh", "Dự báo thời tiết", "Kể về một bộ phim"],
+    pass: "Đạt từ 70% bài kiểm tra cuối cấp (mở khi đủ nội dung)", hours: "180-200 giờ tích lũy tham khảo" },
+  { code: "b1", name: "B1", title: "Intermediate - Trung cấp", status: "sample",
+    outcomes: ["Nêu ý kiến và lý do", "Kể trải nghiệm, ước mơ", "Trả lời phỏng vấn đơn giản"],
+    grammar: ["Hiện tại hoàn thành", "Câu điều kiện 1 và 2", "Câu bị động", "Mệnh đề quan hệ"], pronunciation: ["Trọng âm câu", "Nối âm", "Ngữ điệu câu hỏi"],
+    listening: "Bản tin, podcast chậm", speaking: "Trình bày 2 phút", reading: "Bài báo ngắn 250 từ", writing: "Đoạn ý kiến 100-150 từ",
+    topics: ["Công việc", "Môi trường", "Công nghệ", "Trải nghiệm"], planned: ["If I had more time", "Viết email công việc", "Tin giả trên mạng", "Bảo vệ môi trường", "Quy trình làm việc (câu bị động)"],
+    pass: "Đạt từ 70% bài kiểm tra cuối cấp (mở khi đủ nội dung)", hours: "350-400 giờ tích lũy tham khảo" },
+  { code: "b2", name: "B2", title: "Upper Intermediate - Trung cao cấp", status: "sample",
+    outcomes: ["Thảo luận, phản biện lịch sự", "Hiểu ý chính bài nói dài", "Viết bài luận có cấu trúc"],
+    grammar: ["Động từ khuyết thiếu suy đoán", "Điều kiện hỗn hợp", "Câu tường thuật", "Liên từ nâng cao"], pronunciation: ["Dạng yếu", "Nhấn mạnh tương phản"],
+    listening: "Bài giảng, tranh luận", speaking: "Họp nhóm, thương lượng", reading: "Báo cáo, bài phân tích", writing: "Bài luận 200-250 từ",
+    topics: ["Họp hành", "Đàm phán", "Xã hội", "Học thuật"], planned: ["Đàm phán tiến độ và chi phí", "Thuyết trình số liệu", "Tường thuật cuộc họp", "Tranh luận: học trực tuyến"],
+    pass: "Đạt từ 70% bài kiểm tra cuối cấp (mở khi đủ nội dung)", hours: "500-600 giờ tích lũy tham khảo" },
+  { code: "c1", name: "C1", title: "Advanced - Cao cấp", status: "sample",
+    outcomes: ["Diễn đạt trôi chảy, linh hoạt", "Hiểu hàm ý", "Viết văn bản chuyên môn rõ ràng"],
+    grammar: ["Đảo ngữ", "Câu chẻ", "Danh hóa", "Hedging"], pronunciation: ["Ngữ điệu thể hiện thái độ", "Ngắt nhóm ý"],
+    listening: "Bài giảng chuyên sâu, nhiều giọng", speaking: "Thuyết trình và trả lời chất vấn", reading: "Văn bản học thuật dài", writing: "Báo cáo, bài luận 250+ từ",
+    topics: ["Lãnh đạo", "Nghiên cứu", "Đạo đức", "Văn hóa"], planned: ["Đảo ngữ để nhấn mạnh", "Trả lời câu hỏi khó", "Tóm tắt nghiên cứu", "Ẩn ý và giọng điệu"],
+    pass: "Đạt từ 75% bài kiểm tra cuối cấp (mở khi đủ nội dung)", hours: "700-800 giờ tích lũy tham khảo" },
+  { code: "c2", name: "C2", title: "Proficiency - Thành thạo", status: "sample",
+    outcomes: ["Hiểu gần như mọi thứ nghe, đọc", "Diễn đạt chính xác sắc thái tinh tế", "Tổng hợp và tranh luận chủ đề phức tạp"],
+    grammar: ["Làm chủ văn phong", "Phép tỉnh lược", "Cấu trúc tu từ"], pronunciation: ["Nhịp điệu, nhấn nhá có chủ đích"],
+    listening: "Mọi loại hình, cả hài hước và châm biếm", speaking: "Tranh luận, đàm phán cấp cao", reading: "Văn học, tài liệu pháp lý", writing: "Bài phân tích, phê bình",
+    topics: ["Triết học", "Chính sách", "Văn học", "Ngôn ngữ"], planned: ["Châm biếm và nói giảm", "Phân tích một bài diễn văn", "Biên tập văn bản", "Tranh luận chính sách"],
+    pass: "Đạt từ 80% bài kiểm tra cuối cấp (mở khi đủ nội dung)", hours: "1000+ giờ tích lũy tham khảo" },
+];
+
+export const REGIONS = [
+  { id: "letters", name: "Khu rừng chữ cái", en: "Letter Forest", emoji: "🌳", x: 13, y: 78, color: "#4caf7a" },
+  { id: "colors", name: "Thành phố màu sắc", en: "Color City", emoji: "🌈", x: 34, y: 84, color: "#f28cb1" },
+  { id: "farm", name: "Trang trại động vật", en: "Animal Farm", emoji: "🚜", x: 57, y: 78, color: "#e8a33d" },
+  { id: "garden", name: "Vườn trái cây", en: "Fruit Garden", emoji: "🍎", x: 82, y: 72, color: "#e4604e" },
+  { id: "village", name: "Ngôi làng hội thoại", en: "Talking Village", emoji: "🏡", x: 70, y: 50, color: "#8e7cc3" },
+  { id: "ocean", name: "Đại dương từ vựng", en: "Word Ocean", emoji: "🐳", x: 42, y: 54, color: "#3d9bd1" },
+  { id: "castle", name: "Lâu đài ngữ pháp", en: "Grammar Castle", emoji: "🏰", x: 16, y: 44, color: "#a3785a" },
+  { id: "airport", name: "Sân bay du lịch", en: "Travel Airport", emoji: "🛫", x: 36, y: 22, color: "#2fa8a0" },
+  { id: "city", name: "Thành phố giao tiếp nâng cao", en: "Expert City", emoji: "🌆", x: 74, y: 20, color: "#5468c4" },
+];

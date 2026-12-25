@@ -1,0 +1,17 @@
+"use client";
+import { use, useRef, useState } from "react";
+import { useApp } from "@/lib/client";
+import { Pic } from "@/components/art";
+import { Note, Page, VoiceNotice } from "@/components/ui";
+export default function VideoPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params); const { items, settings, say, hush, t } = useApp(); const v = items("video").find((x) => x.id === id); const ref = useRef<HTMLVideoElement>(null); const last = useRef(-1);
+  const [cue, setCue] = useState(-1); const [sub, setSub] = useState(settings.subtitles); const [vi, setVi] = useState(true); const [voice, setVoice] = useState(true); const [rate, setRate] = useState(1); const [play, setPlay] = useState(false); const [err, setErr] = useState(false);
+  if (!v) return <Page title="Không tìm thấy video" back="/truyen"><Note>Video này chưa được xuất bản.</Note></Page>;
+  const tick = () => { const now = ref.current!.currentTime; const i = v.data.cues.findIndex((c) => now >= c.t && now < c.end); setCue(i); if (i >= 0 && i !== last.current) { last.current = i; if (voice && !ref.current!.paused) say(v.data.cues[i].en, { rate: Math.max(0.6, rate * 0.9) }); } };
+  const seek = (s: number) => { last.current = -1; hush(); ref.current!.currentTime = s; ref.current!.play(); }; const c = v.data.cues[cue];
+  return <Page title={v.data.title} sub={v.data.titleVi} back="/truyen"><VoiceNotice />
+    <div className="relative overflow-hidden rounded-card bg-black"><video ref={ref} src={v.data.src} playsInline preload="metadata" className="aspect-video w-full" onTimeUpdate={tick} onPlay={() => setPlay(true)} onPause={() => { setPlay(false); hush(); }} onError={() => setErr(true)} aria-label={v.data.titleVi} />{sub && <div className="grid min-h-20 place-items-center px-4 py-2 text-center" aria-live="polite">{c && <p className="text-xl font-bold text-white sm:text-2xl">{c.en}{vi && <span className="block text-sm font-normal sm:text-base">{c.vi}</span>}</p>}</div>}</div>
+    {err && <Note kind="error">Không phát được video trên trình duyệt này. Hãy thử Chrome, Edge, Firefox hoặc Safari bản mới.</Note>}
+    <div className="flex flex-wrap items-center gap-2"><button className="btn btn-main" onClick={() => (play ? ref.current!.pause() : ref.current!.play())}><Pic e={play ? "⏸️" : "▶️"} size={22} />{play ? t("Tạm dừng", "Pause") : t("Phát", "Play")}</button><button className="btn btn-soft" onClick={() => seek(0)}>{t("Xem lại", "Replay")}</button><button className="btn btn-soft" aria-pressed={sub} onClick={() => setSub(!sub)}>{t("Phụ đề", "Subtitles")}: {sub ? "bật" : "tắt"}</button><button className="btn btn-soft" aria-pressed={vi} onClick={() => setVi(!vi)}>{t("Tiếng Việt", "Vietnamese")}: {vi ? "bật" : "tắt"}</button><button className="btn btn-soft" aria-pressed={voice} onClick={() => { setVoice(!voice); hush(); }}>{t("Giọng đọc", "Voice")}: {voice ? "bật" : "tắt"}</button><label className="flex items-center gap-2 font-semibold">{t("Tốc độ", "Speed")}<select className="field !w-auto" value={rate} onChange={(e) => { setRate(+e.target.value); ref.current!.playbackRate = +e.target.value; }}>{[0.5, 0.75, 1, 1.25].map((r) => <option key={r} value={r}>{r}x</option>)}</select></label></div>
+    <ol className="space-y-1">{v.data.cues.map((x, i) => <li key={i}><button className={`w-full rounded-xl px-3 py-2 text-left ${i === cue ? "bg-soft" : ""}`} onClick={() => seek(x.t)}><b>{x.en}</b> <span className="text-muted">{x.vi}</span></button></li>)}</ol></Page>;
+}

@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import { ALL_CONTENT } from "@/content";
+import { LEVEL_INFO, REGIONS } from "@/content/levels";
+import { PLACEMENT, RIDDLES } from "@/content/extra";
+import { validateContent } from "@/lib/validate";
+import { nextReview, starsFor } from "@/lib/srs";
+import { hashSecret, verifySecret } from "@/lib/password";
+import { emojiFile } from "@/lib/emoji";
+import type { Lesson } from "@/lib/types";
+
+const lessons = ALL_CONTENT.filter((c) => c.kind === "lesson");
+
+describe("nội dung", () => {
+  it("mọi nội dung hợp lệ theo lược đồ xuất bản", () => {
+    for (const c of ALL_CONTENT) expect(() => validateContent(c), `${c.kind}/${c.id}`).not.toThrow();
+  });
+  it("id không trùng", () => {
+    const ids = ALL_CONTENT.map((c) => c.kind + c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it("đủ 10 chủ đề bắt buộc và đủ 7 cấp độ có bài", () => {
+    const topics = lessons.map((l) => (l.data as Lesson).topic);
+    for (const t of ["Chữ cái", "Màu sắc", "Số đếm", "Động vật", "Trái cây", "Chào hỏi", "Giới thiệu bản thân", "Gia đình", "Đồ vật trong nhà", "Hành động cơ bản"]) expect(topics).toContain(t);
+    for (const l of LEVEL_INFO) expect(lessons.some((x) => x.level === l.code)).toBe(true);
+  });
+  it("bài học trỏ tới khu vực và ngữ pháp có thật", () => {
+    const grammar = ALL_CONTENT.filter((c) => c.kind === "grammar").map((c) => c.id);
+    for (const l of lessons) {
+      const d = l.data as Lesson;
+      expect(REGIONS.map((r) => r.id)).toContain(d.region);
+      if (d.grammar) expect(grammar).toContain(d.grammar);
+    }
+  });
+  it("mọi hình minh họa đều có tệp", () => {
+    const text = JSON.stringify(ALL_CONTENT);
+    for (const l of lessons) for (const w of (l.data as Lesson).words) expect(existsSync(`public/emoji/${emojiFile(w.emoji)}.svg`), `${w.en} ${w.emoji}`).toBe(true);
+    for (const e of new Set(text.match(/\p{Extended_Pictographic}\uFE0F?/gu))) expect(existsSync(`public/emoji/${emojiFile(e)}.svg`), e).toBe(true);
+  });
+  it("trang truyện rẽ nhánh tới trang tồn tại và có kết thúc", () => {
+    for (const s of ALL_CONTENT.filter((c) => c.kind === "story")) {
+      const { pages } = s.data as any;
+      expect(pages.at(-1).end).toBe(true);
+      for (const p of pages) for (const to of [p.next, ...(p.choices ?? []).map((c: any) => c.to)]) if (to !== undefined) expect(pages[to]).toBeTruthy();
+    }
+  });
+  it("video xuất bản phải có tệp thật", () => {
+    for (const v of ALL_CONTENT.filter((c) => c.kind === "video")) expect(existsSync("public" + (v.data as any).src), v.id).toBe(true);
+  });
+  it("câu đố và bài đầu vào có đáp án hợp lệ", () => {
+    for (const r of RIDDLES) expect(r.options[r.answer]).toBeTruthy();
+    for (const p of PLACEMENT) for (const i of p.items) if (i.type === "choice") expect(i.options[i.answer]).toBeTruthy();
+  });
+  it("từ chối nội dung giữ chỗ", () => {
+    const bad = structuredClone(lessons[0]) as any;
+    bad.data.explainVi = ["Lesson 1 content"];
+    expect(() => validateContent(bad)).toThrow();
+  });
+});
+
+describe("ôn tập và bảo mật", () => {
+  it("giãn cách tăng khi đúng, về 0 khi sai", () => {
+    const d = new Date("2026-01-01T00:00:00Z");
+    expect(nextReview(0, true, d)).toEqual({ box: 1, due: "2026-01-02" });
+    expect(nextReview(2, true, d)).toEqual({ box: 3, due: "2026-01-08" });
+    expect(nextReview(5, true, d).box).toBe(5);
+    expect(nextReview(4, false, d)).toEqual({ box: 0, due: "2026-01-01" });
+  });
+  it("sao luôn từ 1 trở lên", () => { expect([starsFor(0, 5), starsFor(3, 5), starsFor(5, 5), starsFor(0, 0)]).toEqual([1, 2, 3, 1]); });
+  it("băm mật khẩu", async () => {
+    const h = await hashSecret("1234");
+    expect(h).not.toContain("1234");
+    expect(await verifySecret("1234", h)).toBe(true);
+    expect(await verifySecret("0000", h)).toBe(false);
+    expect(await verifySecret("x", null)).toBe(false);
+  });
+});

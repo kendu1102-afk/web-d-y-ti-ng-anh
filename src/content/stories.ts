@@ -1,0 +1,67 @@
+import type { Age, Level, Story } from "@/lib/types";
+import { choice, fill, order, pairs } from "./build";
+
+/** cast: tên nhân vật (fox, bunny, robot, bear) kèm tâm trạng sau dấu ":" */
+export const STORIES: (Story & { id: string; level: Level; ages: Age[] })[] = [
+  { id: "bunny-carrot", level: "pre-a1", ages: ["3-5", "6-8"], title: "Bunny Looks for Carrots", titleVi: "Chú thỏ đi tìm cà rốt", cover: "🥕",
+    words: pairs(`hungry|đói\ncarrot|cà rốt\ntree|cái cây\nriver|dòng sông\nhappy|vui\nshare|chia sẻ`),
+    pages: [
+      { scene: "forest", cast: ["bunny:thinking"], en: "Bunny is hungry. Where are the carrots?", vi: "Thỏ đói bụng. Cà rốt ở đâu nhỉ?", question: { q: "Thỏ cảm thấy thế nào?", options: ["hungry", "sleepy"], answer: 0 } },
+      { scene: "forest", cast: ["bunny:happy"], props: ["🌳", "🌊"], en: "Bunny sees a big tree and a blue river.", vi: "Thỏ thấy một cái cây to và dòng sông xanh.", choices: [{ label: "Go to the tree", vi: "Đến chỗ cái cây", to: 2 }, { label: "Go to the river", vi: "Đến bờ sông", to: 3 }] },
+      { scene: "forest", cast: ["bunny:surprised", "bear:happy"], props: ["🌳"], en: "Hello, Bear! Do you have a carrot?", vi: "Chào Gấu! Bạn có cà rốt không?", next: 4 },
+      { scene: "river", cast: ["bunny:surprised", "fox:happy"], props: ["🐟"], en: "Hello, Fox! Do you have a carrot?", vi: "Chào Cáo! Bạn có cà rốt không?", next: 4 },
+      { scene: "farm", cast: ["bunny:cheer"], props: ["🥕", "🥕", "🥕"], en: "Look! One, two, three carrots in the garden!", vi: "Nhìn kìa! Một, hai, ba củ cà rốt trong vườn!", question: { q: "Có mấy củ cà rốt?", options: ["two", "three"], answer: 1 } },
+      { scene: "farm", cast: ["bunny:cheer", "bear:happy", "fox:happy"], props: ["🥕"], en: "Let's share! Bunny is happy. Everyone is happy.", vi: "Cùng chia nhau nào! Thỏ vui. Mọi người đều vui.", end: true },
+    ],
+    quiz: [choice("Thỏ tìm gì?", "an apple / *carrots / a fish", "Bunny looks for carrots."), choice("Cuối truyện, thỏ làm gì?", "*shares / sleeps", "Let's share! = Cùng chia nhau!"), order("Thỏ vui.", "Bunny is happy", "Bunny + is + happy.")] },
+  { id: "robot-hello", level: "pre-a1", ages: ["3-5", "6-8", "9-12"], title: "Robot Learns to Say Hello", titleVi: "Robot học chào hỏi", cover: "🤖",
+    words: pairs(`hello|xin chào\nname|tên\nfriend|bạn\nthank you|cảm ơn\ngoodbye|tạm biệt`),
+    pages: [
+      { scene: "city", cast: ["robot:thinking"], en: "Robot is new here. He is shy.", vi: "Robot mới đến đây. Bạn ấy nhút nhát." },
+      { scene: "city", cast: ["robot:surprised", "fox:happy"], en: "Fox says, Hello! What's your name?", vi: "Cáo nói: Xin chào! Bạn tên gì?", question: { q: "Cáo hỏi điều gì?", options: ["Tên của robot", "Tuổi của robot"], answer: 0 } },
+      { scene: "city", cast: ["robot:talking", "fox:happy"], en: "Beep! My name is Bo.", vi: "Bíp! Mình tên là Bo." },
+      { scene: "city", cast: ["robot:happy", "fox:cheer"], en: "Nice to meet you, Bo! Let's be friends.", vi: "Rất vui được gặp bạn, Bo! Làm bạn nhé.", question: { q: "Nice to meet you nghĩa là gì?", options: ["Tạm biệt", "Rất vui được gặp bạn"], answer: 1 } },
+      { scene: "city", cast: ["robot:cheer", "fox:happy", "bunny:happy"], en: "Now Robot says hello to everyone. Hello, hello, hello!", vi: "Giờ Robot chào tất cả mọi người. Xin chào!", end: true },
+    ],
+    quiz: [choice("Robot tên gì?", "Fox / *Bo / Bim", "My name is Bo."), fill("Nice to ___ you.", "eat / *meet", "Nice to meet you."), order("Mình tên là Bo.", "My name is Bo", "My name is + tên.")] },
+  { id: "bear-market", level: "a1", ages: ["6-8", "9-12"], title: "Little Bear Goes Shopping", titleVi: "Gấu nhỏ đi siêu thị", cover: "🛒",
+    words: pairs(`list|danh sách\nhoney|mật ong\nmoney|tiền\nhow much|bao nhiêu tiền\nenough|đủ`),
+    pages: [
+      { scene: "home", cast: ["bear:happy"], props: ["📋"], en: "Mom gives Little Bear a list: milk, eggs and bread.", vi: "Mẹ đưa Gấu nhỏ danh sách: sữa, trứng và bánh mì.", question: { q: "Món nào KHÔNG có trong danh sách?", options: ["milk", "honey", "eggs"], answer: 1 } },
+      { scene: "market", cast: ["bear:surprised"], props: ["🍯", "🥛", "🥚", "🍞"], en: "At the market, he sees a big jar of honey. He loves honey!", vi: "Ở chợ, cậu thấy hũ mật ong to. Cậu mê mật ong!", choices: [{ label: "Buy the honey", vi: "Mua mật ong", to: 2 }, { label: "Follow the list", vi: "Mua theo danh sách", to: 3 }] },
+      { scene: "market", cast: ["bear:thinking", "bunny:talking"], props: ["🍯"], en: "How much is the honey? It's ten dollars. Oh no! There isn't enough money for the milk.", vi: "Mật ong bao nhiêu tiền? Mười đô la. Ôi không! Không đủ tiền mua sữa.", next: 3 },
+      { scene: "market", cast: ["bear:happy", "bunny:happy"], props: ["🥛", "🥚", "🍞"], en: "Little Bear buys milk, eggs and bread. Thank you, Bunny!", vi: "Gấu nhỏ mua sữa, trứng và bánh mì. Cảm ơn Thỏ!" },
+      { scene: "home", cast: ["bear:cheer"], props: ["🍯", "🍞"], en: "Mom is proud. She makes bread with honey. Surprise!", vi: "Mẹ tự hào. Mẹ làm bánh mì mật ong. Bất ngờ chưa!", end: true },
+    ],
+    quiz: [choice("Gấu nhỏ mê món gì?", "milk / *honey / eggs", "He loves honey!"), fill("How ___ is the honey?", "many / *much", "Hỏi giá: How much."), order("Không đủ tiền.", "There is not enough money", "There is not enough + danh từ.")] },
+  { id: "color-train", level: "pre-a1", ages: ["3-5", "6-8"], title: "The Color Train", titleVi: "Chuyến tàu khám phá màu sắc", cover: "🚂",
+    words: pairs(`train|tàu hỏa\nred|đỏ\nblue|xanh dương\ngreen|xanh lá\nrainbow|cầu vồng`),
+    pages: [
+      { scene: "station", cast: ["fox:cheer"], props: ["🚂"], en: "Choo choo! All aboard the color train!", vi: "Tu tu! Mời lên chuyến tàu màu sắc!" },
+      { scene: "farm", cast: ["fox:happy"], props: ["🍎", "🍓", "🌹"], en: "Red town! Red apples and red flowers.", vi: "Thị trấn màu đỏ! Táo đỏ và hoa đỏ.", question: { q: "Ở đây mọi thứ màu gì?", options: ["red", "blue"], answer: 0 } },
+      { scene: "river", cast: ["fox:surprised"], props: ["🐳", "🫐"], en: "Blue town! A big blue whale says hello.", vi: "Thị trấn xanh dương! Chú cá voi xanh to chào bạn." },
+      { scene: "forest", cast: ["fox:happy", "bunny:happy"], props: ["🐸", "🍀"], en: "Green town! A green frog jumps on the train.", vi: "Thị trấn xanh lá! Chú ếch xanh nhảy lên tàu.", question: { q: "Con gì nhảy lên tàu?", options: ["a frog", "a cat"], answer: 0 } },
+      { scene: "station", cast: ["fox:cheer", "bunny:cheer"], props: ["🌈"], en: "Look up! All the colors make a rainbow!", vi: "Nhìn lên kìa! Tất cả các màu tạo thành cầu vồng!", end: true },
+    ],
+    quiz: [choice("Con ếch màu gì?", "red / blue / *green", "A green frog."), choice("Tất cả các màu tạo thành:", "a train / *a rainbow", "Rainbow = cầu vồng.")] },
+  { id: "school-day", level: "a1", ages: ["6-8", "9-12"], title: "A Day at School", titleVi: "Một ngày ở trường", cover: "🏫",
+    words: pairs(`late|muộn\nclass|lớp học\nborrow|mượn\npencil|bút chì\nhelp|giúp đỡ`),
+    pages: [
+      { scene: "home", cast: ["fox:surprised"], props: ["⏰"], en: "It's half past seven. Fox is late for school!", vi: "Bảy rưỡi rồi. Cáo muộn học!" },
+      { scene: "school", cast: ["fox:thinking", "bunny:happy"], props: ["✏️"], en: "Fox doesn't have a pencil. Can I borrow a pencil, please?", vi: "Cáo không có bút chì. Cho mình mượn bút chì nhé?", question: { q: "Cáo cần gì?", options: ["a pencil", "a book"], answer: 0 } },
+      { scene: "school", cast: ["bunny:happy", "fox:happy"], props: ["✏️"], en: "Sure! Here you are, says Bunny.", vi: "Được chứ! Của bạn đây, Thỏ nói." },
+      { scene: "school", cast: ["robot:thinking", "fox:talking"], props: ["➕"], en: "Robot can't draw. Fox helps him. Now he is drawing a star.", vi: "Robot không biết vẽ. Cáo giúp bạn. Giờ bạn ấy đang vẽ ngôi sao." },
+      { scene: "school", cast: ["fox:cheer", "bunny:cheer", "robot:cheer"], props: ["⭐"], en: "Friends help friends. What a good day!", vi: "Bạn bè giúp nhau. Một ngày thật tuyệt!", end: true },
+    ],
+    quiz: [fill("Can I ___ a pencil?", "*borrow / borrowed", "Can + nguyên mẫu."), choice("Ai không biết vẽ?", "Bunny / *Robot / Fox", "Robot can't draw."), order("Bạn bè giúp nhau.", "Friends help friends", "S + V + O.")] },
+  { id: "first-trip", level: "a2", ages: ["9-12", "13-17", "18+"], title: "The First Trip", titleVi: "Chuyến du lịch đầu tiên", cover: "✈️",
+    words: pairs(`gate|cổng ra máy bay\nboarding pass|thẻ lên máy bay\nnervous|lo lắng\nannouncement|thông báo\nwindow seat|ghế cạnh cửa sổ`),
+    pages: [
+      { scene: "airport", cast: ["bear:thinking"], props: ["🧳"], en: "Bear had never been on a plane before. He felt nervous.", vi: "Gấu chưa từng đi máy bay. Cậu thấy lo lắng." },
+      { scene: "airport", cast: ["bear:surprised", "robot:talking"], props: ["📢"], en: "There was an announcement: the gate had changed from 5 to 15.", vi: "Có thông báo: cổng đổi từ 5 sang 15.", question: { q: "Cổng mới là số mấy?", options: ["5", "15", "50"], answer: 1 } },
+      { scene: "airport", cast: ["bear:talking", "fox:happy"], props: ["🎫"], en: "Excuse me, which way is gate 15? he asked. Go straight, then turn left, said Fox.", vi: "Xin lỗi, cổng 15 đi lối nào ạ? cậu hỏi. Đi thẳng rồi rẽ trái, Cáo nói." },
+      { scene: "sky", cast: ["bear:cheer"], props: ["☁️", "✈️"], en: "He got a window seat. The clouds looked like cotton candy.", vi: "Cậu được ghế cạnh cửa sổ. Mây trông như kẹo bông.", question: { q: "Mây trông giống gì?", options: ["cotton candy", "a boat"], answer: 0 } },
+      { scene: "sky", cast: ["bear:happy"], en: "When the plane landed, he wasn't nervous anymore. He was already planning the next trip.", vi: "Khi máy bay hạ cánh, cậu không còn lo nữa. Cậu đã lên kế hoạch cho chuyến sau.", end: true },
+    ],
+    quiz: [choice("Lúc đầu Gấu thấy thế nào?", "angry / *nervous / bored", "He felt nervous."), fill("The gate ___ changed.", "has / *had", "Việc xảy ra trước trong quá khứ: had + V3."), choice("Cuối chuyện:", "He never wants to fly again. / *He is planning another trip.", "He was already planning the next trip.")] },
+];

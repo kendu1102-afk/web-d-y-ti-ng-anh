@@ -1,0 +1,65 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-dark="true"], [data-dark="true"] *));
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-sunken: var(--sunken); --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-line: var(--line); --color-brand: var(--brand); --color-brand-ink: var(--brand-ink); --color-soft: var(--soft);
+  --color-teal: var(--teal); --color-sun: var(--sun); --color-good: var(--good); --color-good-soft: var(--good-soft); --color-try: var(--try); --color-try-soft: var(--try-soft);
+  --font-display: "Baloo 2 Variable", "Be Vietnam Pro", sans-serif; --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --radius-card: var(--r);
+}
+:root {
+  --bg: #e6f4f1; --surface: #ffffff; --sunken: #f1f8f6; --ink: #17343f; --muted: #4c6670; --line: #cfe3df;
+  --brand: #c8431a; --brand-ink: #ffffff; --soft: #ffe9df; --teal: #0f766e; --sun: #ffc83d;
+  --good: #1d7a43; --good-soft: #dff5e5; --try: #8a5a00; --try-soft: #fff1cc; --r: 24px;
+}
+[data-theme="adult"] { --bg: #f4f6f7; --sunken: #eef2f3; --line: #d9e0e3; --brand: #0f6b64; --soft: #dcefed; --teal: #0f6b64; --r: 14px; }
+[data-dark="true"] {
+  --bg: #10191d; --surface: #18252b; --sunken: #1f2f36; --ink: #e9f1f2; --muted: #a9bcc2; --line: #2f434b;
+  --brand: #ff9a73; --brand-ink: #2a1007; --soft: #3a2720; --teal: #5fd0c4; --good: #7fdca0; --good-soft: #1c3a29; --try: #ffd479; --try-soft: #3b3014;
+}
+[data-theme="adult"][data-dark="true"] { --brand: #5fd0c4; --brand-ink: #06221f; --soft: #17383a; }
+html { -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); min-height: 100dvh; }
+h1, h2, h3 { font-family: var(--font-sans); text-wrap: balance; line-height: 1.2; }
+[data-theme="kid"] :is(h1, h2, h3, button, .btn, .word) { font-family: var(--font-display); }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; border-radius: 8px; }
+button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .5; }
+@layer components {
+  .card { background: var(--surface); border-radius: var(--r); border: 1px solid var(--line); padding: 1.25rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: .6rem 1.25rem; border-radius: calc(var(--r) * .7); font-weight: 700; transition: transform .12s ease, background .15s ease; text-align: center; }
+  .btn:active { transform: scale(.97); }
+  .btn-main { background: var(--brand); color: var(--brand-ink); }
+  .btn-main:hover { background: color-mix(in srgb, var(--brand) 88%, black); }
+  .btn-soft { background: var(--sunken); color: var(--ink); border: 1px solid var(--line); }
+  .btn-soft:hover { background: var(--soft); }
+  .btn-xl { min-height: 64px; font-size: 1.35rem; padding-inline: 2rem; }
+  .field { width: 100%; min-height: 46px; padding: .5rem .85rem; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); }
+  .chip { display: inline-flex; align-items: center; gap: .35rem; padding: .2rem .7rem; border-radius: 99px; font-size: .82rem; font-weight: 600; background: var(--sunken); color: var(--muted); border: 1px solid var(--line); }
+  .opt { border: 2px solid var(--line); background: var(--surface); border-radius: calc(var(--r) * .75); padding: .8rem 1rem; min-height: 56px; font-weight: 600; text-align: left; transition: transform .12s, border-color .12s, background .12s; }
+  .opt:not(:disabled):hover { border-color: var(--teal); } .opt:not(:disabled):active { transform: scale(.98); }
+  .opt:disabled { opacity: 1; } .opt[data-state="good"] { border-color: var(--good); background: var(--good-soft); } .opt[data-state="try"] { border-color: var(--try); background: var(--try-soft); }
+  .opt[aria-pressed="true"] { border-color: var(--brand); background: var(--soft); }
+}
+/* ---- Hoạt ảnh: chuyển động êm, không nhấp nháy ---- */
+.a { transform-box: fill-box; transform-origin: center; }
+@keyframes breathe { 50% { transform: translateY(1.5px) scaleY(.985); } }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes talk { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+@keyframes wag { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(12deg); } }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14%); } }
+@keyframes jump { 0%, 100% { transform: translateY(0) scaleY(.94); } 45% { transform: translateY(-34px) scaleY(1.03); } }
+@keyframes swing { 0%, 100% { transform: rotate(36deg); } 50% { transform: rotate(-36deg); } }
+@keyframes swing2 { 0%, 100% { transform: rotate(-36deg); } 50% { transform: rotate(36deg); } }
+@keyframes sway { 0%, 100% { transform: rotate(-9deg) translateX(-5px); } 50% { transform: rotate(9deg) translateX(5px); } }
+@keyframes toMouth { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-62deg); } }
+@keyframes waveArm { 0%, 100% { transform: rotate(-150deg); } 50% { transform: rotate(-105deg); } }
+@keyframes floaty { 0% { opacity: 0; transform: translate(0, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(12px, -22px); } }
+@keyframes slideBg { to { transform: translateX(-60px); } }
+@keyframes drift { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(10px); } }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.breathe { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; } .blink { animation: blink 4.6s infinite; } .talk { animation: talk .28s ease-in-out infinite; }
+.wag { animation: wag 1.4s ease-in-out infinite; } .hop { animation: hop .8s ease-in-out 3; } .drift { animation: drift 9s ease-in-out infinite; }
+.pop { animation: pop .28s ease-out; } .rise { animation: rise .35s ease-out both; } .bob { animation: breathe 2.6s ease-in-out infinite; }
+[data-motion="off"] *, [data-motion="off"] { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
