@@ -8,6 +8,8 @@ import type { Item } from "@/lib/types";
 import { Buddy, Pic, WordArt } from "@/components/art";
 import { DialogPlayer } from "@/components/dialog";
 import { Runner, wordExercises } from "@/components/runner";
+import { RewardPanel } from "@/components/rewards";
+import type { Earned } from "@/lib/rewards";
 import { Guide, Note, RepeatBox, Speak, Stars, VoiceNotice } from "@/components/ui";
 
 export default function LessonPage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +23,7 @@ type Step = "intro" | "words" | "explain" | "dialog" | "practice" | "read" | "sp
 function Lesson({ item }: { item: Item<"lesson"> }) {
   const { settings: s, t, young, record, words, items, learner, data, say } = useApp(); const L = item.data;
   const steps = useMemo<Step[]>(() => ["intro", "words", ...(young ? [] : ["explain" as const]), "dialog", "practice", ...(L.reading && !young ? ["read" as const] : []), "speak", "done"], [L, young]);
-  const [k, setK] = useState(0); const [w, setW] = useState(0); const [res, setRes] = useState<{ correct: number; total: number; wrong: string[] } | null>(null); const [sp, setSp] = useState(0);
+  const [k, setK] = useState(0); const [w, setW] = useState(0); const [res, setRes] = useState<{ correct: number; total: number; wrong: string[] } | null>(null); const [sp, setSp] = useState(0); const [earned, setEarned] = useState<Earned[] | null>(null);
   const step = steps[k]; const list = young ? L.words.slice(0, 6) : L.words; const word = list[w];
   const showVi = s.viRatio !== "low"; const [peek, setPeek] = useState(false);
   const go = () => { setK((x) => x + 1); window.scrollTo({ top: 0 }); };
@@ -43,10 +45,11 @@ function Lesson({ item }: { item: Item<"lesson"> }) {
       {step === "dialog" && <div className="rise space-y-4"><h2 className="text-3xl font-bold">{t("Xem và đóng vai", "Watch and role-play")}</h2><DialogPlayer lines={young ? L.dialog.slice(0, 4) : L.dialog} scene={L.region === "farm" ? "farm" : L.region === "city" ? "city" : L.region === "airport" ? "airport" : "home"} /><button className="btn btn-main btn-xl w-full" onClick={go}>{t("Đi tiếp", "Continue")} →</button></div>}
       {step === "practice" && <><h2 className="text-3xl font-bold">{t("Cùng luyện tập", "Practice")}</h2><Runner items={drill} onDone={(r) => {
         setRes(r); const wset = new Set(r.wrong);
-        record({ lesson: { id: item.id, correct: r.correct, total: r.total }, result: { kind: "lesson", ref: item.id, skill: L.grammar ? "grammar" : "vocabulary", correct: r.correct, total: r.total }, words: list.map((x) => ({ word: x.en, correct: !wset.has(x.en) })) }); go(); }} /></>}
+        record({ lesson: { id: item.id, correct: r.correct, total: r.total }, result: { kind: "lesson", ref: item.id, skill: L.grammar ? "grammar" : "vocabulary", correct: r.correct, total: r.total }, words: list.map((x) => ({ word: x.en, correct: !wset.has(x.en) })) }).then((x) => { if (x) setEarned(x.earned); }); go(); }} /></>}
       {step === "read" && L.reading && <div className="rise space-y-4"><h2 className="text-3xl font-bold">{t("Đọc hiểu", "Reading")}</h2><div className="card space-y-3"><p className="text-xl leading-relaxed">{L.reading.text}</p><Speak text={L.reading.text} label={t("Đọc cho tôi nghe", "Read to me")} /><details><summary className="cursor-pointer py-2 font-semibold text-teal">{t("Xem bản dịch", "Translation")}</summary><p>{L.reading.vi}</p></details></div><button className="btn btn-main btn-xl w-full" onClick={go}>{t("Đi tiếp", "Continue")} →</button></div>}
       {step === "speak" && <div className="rise space-y-4"><h2 className="text-3xl font-bold">{t("Đến lượt bạn nói", "Your turn to speak")}</h2><RepeatBox key={sp} text={L.speaking[sp]} /><button className="btn btn-main btn-xl w-full" onClick={() => (sp + 1 < L.speaking.length ? setSp(sp + 1) : go())}>{sp + 1 < L.speaking.length ? `${t("Câu tiếp theo", "Next")} (${sp + 1}/${L.speaking.length})` : t("Hoàn thành", "Finish")} →</button></div>}
-      {step === "done" && res && <div className="rise space-y-5 text-center"><Buddy who={s.companion} hat={s.hat} mood="cheer" size={180} className="mx-auto" /><h2 className="text-4xl font-bold">{t("Bạn làm được rồi!", "You did it!")}</h2><Stars n={starsFor(res.correct, res.total)} size={52} />{!young && s.theme === "adult" && <p className="text-muted">{res.correct}/{res.total} {t("câu đúng ngay lần đầu", "right first time")}</p>}
+      {step === "done" && res && <div className="rise space-y-5 text-center"><Buddy who={s.companion} hat={s.hat} wear={s.wear} mood="cheer" size={180} className="mx-auto" /><h2 className="text-4xl font-bold">{t("Bạn làm được rồi!", "You did it!")}</h2><Stars n={starsFor(res.correct, res.total)} size={52} />{!young && s.theme === "adult" && <p className="text-muted">{res.correct}/{res.total} {t("câu đúng ngay lần đầu", "right first time")}</p>}
+        {s.theme === "kid" && earned && <RewardPanel earned={earned} region={L.region} />}
         <div className="card text-left"><h3 className="text-xl font-bold">{t("Hôm nay bạn vừa học được", "Today you learned")}</h3><div className="mt-3 flex flex-wrap gap-2">{list.map((x) => <button key={x.en} onClick={() => say(x.en)} className="opt !grid !min-h-0 place-items-center !p-2 text-sm"><WordArt w={x} size={56} quiet />{x.en}</button>)}</div>{!young && <ul className="mt-3 list-disc pl-5">{L.goals.map((g) => <li key={g}>{g}</li>)}</ul>}{res.wrong.length > 0 && <p className="mt-3 text-muted">{t("Mình sẽ gặp lại các từ này", "We'll review")}: <b>{res.wrong.join(", ")}</b></p>}</div>
         {L.writing && !young && <p><Link className="font-semibold text-teal underline" href={`/doc-viet?bai=${item.id}`}>{t("Viết một đoạn ngắn về chủ đề này", "Write about this topic")}</Link></p>}
         <div className="flex flex-wrap justify-center gap-3"><Link href="/hoc" className="btn btn-soft btn-xl">{t("Nghỉ một chút", "Take a break")}</Link><Link href="/tro-choi" className="btn btn-soft btn-xl">{t("Chơi trò chơi", "Play a game")}</Link>{next && <Link href={`/bai-hoc/${next.id}`} className="btn btn-main btn-xl">{t("Bài tiếp theo", "Next lesson")}</Link>}</div></div>}

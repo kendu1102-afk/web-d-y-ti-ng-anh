@@ -17,7 +17,7 @@ export function Guide({ children, mood = "happy", size = 92, say }: { children: 
   const { settings, speaking } = useApp();
   return (
     <div className="flex items-end gap-3">
-      <div className="shrink-0"><Buddy who={settings.companion} hat={settings.hat} mood={speaking && mood === "happy" ? "talking" : mood} size={size} /></div>
+      <div className="shrink-0"><Buddy who={settings.companion} hat={settings.hat} wear={settings.wear} mood={speaking && mood === "happy" ? "talking" : mood} size={size} /></div>
       <div className="card relative mb-6 flex items-center gap-3 !py-3 text-lg font-medium" aria-live="polite"><div>{children}</div>{say && <Speak text={say} />}</div>
     </div>
   );

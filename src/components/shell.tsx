@@ -6,9 +6,10 @@ import { useApp } from "@/lib/client";
 import { Buddy, Pic } from "./art";
 import { Loading, Note } from "./ui";
 
-export const NAV: { href: string; e: string; vi: string; en: string; young?: boolean; main?: boolean }[] = [
+export const NAV: { href: string; e: string; vi: string; en: string; young?: boolean; main?: boolean; kid?: boolean }[] = [
   { href: "/hoc", e: "🏠", vi: "Trang của tôi", en: "Home", young: true, main: true }, { href: "/ban-do", e: "🗺️", vi: "Bản đồ", en: "Map", young: true, main: true },
   { href: "/tro-choi", e: "🎲", vi: "Trò chơi", en: "Games", young: true, main: true }, { href: "/truyen", e: "📚", vi: "Truyện & video", en: "Stories", young: true, main: true },
+  { href: "/cua-hang", e: "🛍️", vi: "Cửa hàng", en: "Shop", young: true, kid: true }, { href: "/xep-hang", e: "🏆", vi: "Xếp hạng", en: "Ranking", young: true, kid: true },
   { href: "/lo-trinh", e: "🪜", vi: "Lộ trình", en: "Roadmap" }, { href: "/giao-vien", e: "💬", vi: "Trò chuyện", en: "Conversation" }, { href: "/phat-am", e: "👄", vi: "Phát âm", en: "Pronunciation" },
   { href: "/luyen-nghe", e: "🎧", vi: "Luyện nghe", en: "Listening" }, { href: "/tu-vung", e: "🗂️", vi: "Từ vựng", en: "Flashcards" }, { href: "/ngu-phap", e: "🧩", vi: "Ngữ pháp", en: "Grammar" },
   { href: "/doc-viet", e: "✏️", vi: "Đọc & viết", en: "Read & write" }, { href: "/kiem-tra", e: "✅", vi: "Kiểm tra", en: "Tests" }, { href: "/luyen-thi", e: "🎓", vi: "Luyện thi", en: "Exams" }, { href: "/tien-bo", e: "📈", vi: "Tiến bộ", en: "Progress" },
@@ -37,7 +38,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   if (!ready || !me?.user) return <Loading />;
   if (!learner && !NO_LEARNER.includes(path)) return <Loading />;
 
-  const nav = NAV.filter((n) => !young || n.young);
+  const nav = NAV.filter((n) => (!young || n.young) && (kid || !n.kid));
   const main = nav.filter((n) => (kid ? n.main : ADULT_MAIN.includes(n.href)));
   const rest: { href: string; e: string; vi: string; en: string }[] = [...(me.learners.length > 1 ? [{ href: "/ho-so", e: "👥", vi: "Đổi hồ sơ", en: "Switch profile" }] : []), { href: "/phu-huynh", e: "👨‍👩‍👧", vi: "Phụ huynh", en: "Parents" }, { href: "/cai-dat", e: "⚙️", vi: "Cài đặt", en: "Settings" }, ...(me.user.role === "admin" ? [{ href: "/quan-tri", e: "🛠️", vi: "Quản trị", en: "Admin" }] : [])];
   const limit = settings.dailyLimit * 60;

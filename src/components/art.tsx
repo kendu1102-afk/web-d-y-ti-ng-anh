@@ -1,6 +1,7 @@
 "use client";
 import { useState, type CSSProperties } from "react";
 import { emojiFile } from "@/lib/emoji";
+import { OUTFIT, type Wear } from "@/lib/rewards";
 import type { Word } from "@/lib/types";
 
 export type BuddyId = "fox" | "bunny" | "robot" | "bear";
@@ -34,8 +35,9 @@ function Mouth({ mood, y = 76 }: { mood: Mood; y?: number }) {
 }
 
 /** Bốn nhân vật nguyên bản, vẽ bằng SVG. */
-export function Buddy({ who = "fox", mood = "happy", size = 140, hat, label, className = "" }: { who?: BuddyId; mood?: Mood; size?: number | string; hat?: string; label?: string; className?: string }) {
-  const arm = mood === "cheer";
+export function Buddy({ who = "fox", mood = "happy", size = 140, hat, wear, label, className = "" }: { who?: BuddyId; mood?: Mood; size?: number | string; hat?: string; wear?: Wear; label?: string; className?: string }) {
+  const arm = mood === "cheer"; const back = OUTFIT.get(wear?.back ?? ""), top = OUTFIT.get(wear?.body ?? ""), face = OUTFIT.get(wear?.face ?? ""), hand = OUTFIT.get(wear?.hand ?? "");
+  const pic = (e: string, x: number, y: number, w: number, h = w) => <image href={`/emoji/${emojiFile(e)}.svg`} x={x} y={y} width={w} height={h} />;
   const body = { fox: "#ef7d3a", bunny: "#f4eef7", robot: "#58b7c9", bear: "#a9744a" }[who];
   const dark = { fox: "#c95b1f", bunny: "#d8c8e4", robot: "#2f8b9e", bear: "#7f5230" }[who];
   const belly = { fox: "#fff3e6", bunny: "#ffffff", robot: "#dff5f8", bear: "#e9cfa9" }[who];
@@ -43,14 +45,19 @@ export function Buddy({ who = "fox", mood = "happy", size = 140, hat, label, cla
     <svg viewBox="0 0 120 150" width={size} style={{ height: "auto", maxWidth: "100%" }} role={label ? "img" : undefined} aria-label={label} aria-hidden={!label} className={`${arm ? "hop" : ""} ${className}`}>
       <ellipse cx="60" cy="145" rx="32" ry="4" fill="#000" opacity=".1" />
       <g className="a breathe">
-        {who === "fox" && <g className="a wag" style={{ transformOrigin: "0% 100%" }}><path d="M82 128 q36 0 28 -38 q-6 18 -30 22z" fill={body} /><path d="M110 90 q3 13 -4 24 q-9 -4 -7 -12 q8 -5 11 -12z" fill="#fff3e6" /></g>}
-        {who === "bunny" && <circle cx="87" cy="126" r="8" fill="#fff" stroke={dark} strokeWidth="1.5" />}
+        {back && (back.draw === "cape" ? <><path d="M46 92 C30 106 20 124 14 140 Q37 133 60 141 Q83 133 106 140 C100 124 90 106 74 92z" fill={back.color} /><path d="M46 92 C30 106 20 124 14 140 L26 137 C32 120 40 106 52 95z" fill="#fff" opacity=".18" /></>
+          : back.draw === "jetpack" ? <g><g className="a bob"><path d="M24 128 q6 18 12 0z M84 128 q6 18 12 0z" fill="#ff9d2e" /></g><rect x="22" y="94" width="16" height="36" rx="7" fill="#c9d3da" /><rect x="82" y="94" width="16" height="36" rx="7" fill="#c9d3da" /><path d="M22 104 h16 M82 104 h16" stroke="#e4483c" strokeWidth="4" /></g>
+          : back.draw === "tail" ? <g><path d="M78 118 Q104 122 114 96 Q116 138 78 138z" fill="#58b368" /><path d="M96 116 l8 -10 2 13z M88 121 l5 -11 5 10z M106 106 l9 -7 -1 12z" fill="#f2b63d" /></g> : pic(back.e, 2, 74, 116, 70))}
+        {who === "fox" && back?.draw !== "tail" && <g className="a wag" style={{ transformOrigin: "0% 100%" }}><path d="M82 128 q36 0 28 -38 q-6 18 -30 22z" fill={body} /><path d="M110 90 q3 13 -4 24 q-9 -4 -7 -12 q8 -5 11 -12z" fill="#fff3e6" /></g>}
+        {who === "bunny" && back?.draw !== "tail" && <circle cx="87" cy="126" r="8" fill="#fff" stroke={dark} strokeWidth="1.5" />}
         <g stroke={who === "robot" ? dark : body} strokeWidth="11" strokeLinecap="round">
           <path d={arm ? "M40 104 L22 84" : "M40 104 L28 120"} /><path d={arm ? "M80 104 L98 84" : mood === "thinking" ? "M80 106 L74 90" : "M80 104 L92 120"} />
         </g>
         <path d="M46 134 v7 M74 134 v7" stroke={dark} strokeWidth="13" strokeLinecap="round" />
         {who === "robot" ? <><rect x="36" y="92" width="48" height="46" rx="12" fill={body} /><rect x="45" y="102" width="30" height="20" rx="6" fill={belly} /><circle cx="54" cy="112" r="3.5" fill="#ffc83d" /><circle cx="66" cy="112" r="3.5" fill="#ef6a4a" /></>
           : <><ellipse cx="60" cy="114" rx="26" ry="26" fill={body} /><ellipse cx="60" cy="118" rx="16" ry="19" fill={belly} /></>}
+        {top && (top.draw === "gown" ? <><path d="M47 94 Q60 101 73 94 L92 139 Q60 147 28 139z" fill="#f08bb4" /><path d="M36 125 Q60 132 84 125 M31 134 Q60 141 89 134" stroke="#fff" strokeWidth="2" fill="none" /><path d="M46 104 Q60 110 74 104 l2 6 Q60 116 44 110z" fill="#ffd34d" /></>
+          : top.draw === "suit" ? <><path d="M40 96 Q60 90 80 96 Q88 114 82 132 Q60 142 38 132 Q32 114 40 96z" fill="#2f63c9" /><path d="M36 124 Q60 131 84 124 l-1 6 Q60 138 37 130z" fill="#d83a34" />{pic("⭐", 48, 99, 24)}</> : pic(top.e, 31, 87, 58, 54))}
         {who === "fox" && <><path d="M24 48 L28 8 L56 30z" fill={body} /><path d="M96 48 L92 8 L64 30z" fill={body} /><path d="M31 34 L32 18 L44 29z M89 34 L88 18 L76 29z" fill="#4a2a20" />
           <path d="M60 24 C92 24 104 50 98 64 C92 82 72 94 60 94 C48 94 28 82 22 64 C16 50 28 24 60 24z" fill={body} /><path d="M22 64 C34 58 50 66 60 78 C70 66 86 58 98 64 C92 82 72 94 60 94 C48 94 28 82 22 64z" fill="#fff3e6" /><ellipse cx="60" cy="69" rx="5" ry="3.6" fill={EYE} /></>}
         {who === "bunny" && <><g className="a wag" style={{ transformOrigin: "50% 100%", animationDuration: "3.4s" }}><ellipse cx="44" cy="20" rx="9" ry="25" fill={body} stroke={dark} strokeWidth="1.5" /><ellipse cx="44" cy="22" rx="4" ry="17" fill="#f7a8bd" /></g><ellipse cx="76" cy="20" rx="9" ry="25" fill={body} stroke={dark} strokeWidth="1.5" /><ellipse cx="76" cy="22" rx="4" ry="17" fill="#f7a8bd" />
@@ -59,6 +66,8 @@ export function Buddy({ who = "fox", mood = "happy", size = 140, hat, label, cla
         {who === "robot" && <><path d="M60 26 v-12" stroke={dark} strokeWidth="4" /><circle className="a bob" cx="60" cy="11" r="6" fill="#ffc83d" /><rect x="14" y="48" width="9" height="22" rx="4" fill={dark} /><rect x="97" y="48" width="9" height="22" rx="4" fill={dark} /><rect x="22" y="26" width="76" height="64" rx="20" fill={body} /><rect x="30" y="38" width="60" height="44" rx="14" fill={belly} /></>}
         <Eyes mood={mood} y={who === "robot" ? 54 : 55} dx={who === "bear" ? 16 : 17} />
         <Mouth mood={mood} y={who === "robot" ? 70 : 79} />
+        {face && pic(face.e, 20, who === "robot" ? 14 : 15, 80, 80)}
+        {hand && pic(hand.e, arm ? 88 : 82, arm ? 60 : 100, 32)}
         {hat && <image href={`/emoji/${emojiFile(hat)}.svg`} x="40" y={who === "bunny" ? 10 : 0} width="40" height="34" />}
       </g>
       {mood === "thinking" && <g fill="#7fa9b5"><circle cx="100" cy="36" r="3" /><circle cx="107" cy="26" r="4.5" /></g>}

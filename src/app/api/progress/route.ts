@@ -1,7 +1,9 @@
 import { z } from "zod";
 import { q } from "@/lib/db";
 import { newId } from "@/lib/password";
-import { body, ownLearner, requireUser, route } from "@/lib/server";
+import type { Earned } from "@/lib/rewards";
+import { rewardPlay, syncRewards } from "@/lib/rewards-server";
+import { body, HttpError, ownLearner, requireUser, route } from "@/lib/server";
 import { nextReview, starsFor } from "@/lib/srs";
 
 export const GET = route(async (req) => {
@@ -13,8 +15,9 @@ export const GET = route(async (req) => {
     q("select word, box, to_char(due,'YYYY-MM-DD') as due, right_count, wrong_count from reviews where learner_id=$1", [l.id]),
     q("select to_char(day,'YYYY-MM-DD') as day, seconds from study_days where learner_id=$1 and day > current_date - 60 order by day", [l.id]),
   ]);
-  const [today] = await q<{ d: string }>("select to_char(current_date,'YYYY-MM-DD') as d");
-  return { progress, results, reviews, days, today: today.d };
+  if (progress.length) await syncRewards(l.id); // hồ sơ có từ trước khi có phần thưởng cũng được cộng bù
+  const [now] = await q<{ d: string; coins: number }>("select to_char(current_date,'YYYY-MM-DD') as d, coins from learners where id=$1", [l.id]);
+  return { progress, results, reviews, days, today: now.d, coins: now.coins };
 });
 
 const schema = z.object({
@@ -31,20 +34,25 @@ export const POST = route(async (req) => {
   const u = await requireUser();
   const b = await body(req, schema);
   const l = await ownLearner(u, b.learner);
+  const earned: Earned[] = [];
   if (b.seconds)
     await q("insert into study_days(learner_id,day,seconds) values($1,current_date,$2) on conflict(learner_id,day) do update set seconds=study_days.seconds+$2", [l.id, b.seconds]);
   if (b.lesson) {
     const { id, correct, total } = b.lesson;
-    const score = total ? Math.round((100 * correct) / total) : 100;
+    if (!(await q("select 1 as x from content where kind='lesson' and id=$1 and status='published'", [id])).length) throw new HttpError(404, "Không tìm thấy bài học.");
+    const score = total ? Math.min(100, Math.floor((100 * correct) / total)) : 0;
     await q(
       `insert into progress(learner_id,lesson_id,stars,best,attempts) values($1,$2,$3,$4,1)
        on conflict(learner_id,lesson_id) do update set stars=greatest(progress.stars,$3), best=greatest(progress.best,$4), attempts=progress.attempts+1, completed_at=now()`,
       [l.id, id, starsFor(correct, total), score]);
+    const got = await syncRewards(l.id);
+    earned.push(...(got.length ? got : await rewardPlay(l.id)));
   }
   if (b.result) {
     const r = b.result;
     await q("insert into results(id,learner_id,kind,ref,skill,correct,total) values($1,$2,$3,$4,$5,$6,$7)",
       [newId(), l.id, r.kind, r.ref, r.skill, Math.min(r.correct, r.total), r.total]);
+    if (r.kind === "game" && r.total > 0) earned.push(...(await rewardPlay(l.id)));
   }
   for (const w of b.words ?? []) {
     const [cur] = await q<{ box: number }>("select box from reviews where learner_id=$1 and word=$2", [l.id, w.word]);
@@ -54,4 +62,5 @@ export const POST = route(async (req) => {
        on conflict(learner_id,word) do update set box=$3, due=$4, right_count=reviews.right_count+$5, wrong_count=reviews.wrong_count+$6, updated_at=now()`,
       [l.id, w.word, n.box, n.due, w.correct ? 1 : 0, w.correct ? 0 : 1]);
   }
+  return { earned };
 });

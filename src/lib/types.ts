@@ -1,3 +1,4 @@
+import type { Wear } from "./rewards";
 export const LEVELS = ["pre-a1", "a1", "a2", "b1", "b2", "c1", "c2"] as const;
 export type Level = (typeof LEVELS)[number];
 export const AGES = ["3-5", "6-8", "9-12", "13-17", "18+"] as const;
@@ -46,6 +47,7 @@ export type LearnerSettings = {
   style: string; companion: "fox" | "bunny" | "robot" | "bear"; hat: string; theme: "kid" | "adult"; dark: boolean;
   sound: boolean; motion: boolean; subtitles: boolean; rate: number; uiLang: "vi" | "en";
   mic: boolean; recording: boolean; ai: boolean; saveHistory: boolean; dailyLimit: number; mode: "map" | "list";
+  wear: Wear; ranking: boolean;
 };
 export type Learner = { id: string; nickname: string; age_group: Age; level: Level; settings: LearnerSettings };
 
@@ -57,6 +59,6 @@ export function defaultSettings(age: Age): LearnerSettings {
     viRatio: "high", style: "play", companion: "fox", hat: "", theme: age === "18+" ? "adult" : "kid", dark: false,
     sound: true, motion: true, subtitles: true, rate: young ? 0.75 : 0.95, uiLang: "vi",
     mic: !child, recording: !child, ai: !child, saveHistory: false,
-    dailyLimit: age === "3-5" ? 20 : age === "6-8" ? 30 : age === "9-12" ? 45 : 0, mode: child ? "map" : "list",
+    dailyLimit: age === "3-5" ? 20 : age === "6-8" ? 30 : age === "9-12" ? 45 : 0, mode: child ? "map" : "list", wear: {}, ranking: false, // phụ huynh bật thì mới lên bảng xếp hạng
   };
 }

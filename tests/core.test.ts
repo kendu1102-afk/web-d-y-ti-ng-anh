@@ -7,6 +7,7 @@ import { validateContent } from "@/lib/validate";
 import { nextReview, starsFor } from "@/lib/srs";
 import { hashSecret, verifySecret } from "@/lib/password";
 import { emojiFile } from "@/lib/emoji";
+import { assemble, BLUEPRINTS, giftsFor, HOUSE, OUTFITS, PIECES, SETS } from "@/lib/rewards";
 import type { Lesson } from "@/lib/types";
 
 const lessons = ALL_CONTENT.filter((c) => c.kind === "lesson");
@@ -82,5 +83,21 @@ describe("ôn tập và bảo mật", () => {
     expect(await verifySecret("1234", h)).toBe(true);
     expect(await verifySecret("0000", h)).toBe(false);
     expect(await verifySecret("x", null)).toBe(false);
+  });
+});
+
+describe("phần thưởng", () => {
+  it("mã không trùng, có hình, phần cần trước tồn tại, bộ nào cũng có quà", () => {
+    const ids = [...OUTFITS, ...SETS.flatMap((s) => s.pieces), ...HOUSE].map((x) => x.id); expect(new Set(ids).size).toBe(ids.length);
+    const pics = [...OUTFITS, ...PIECES.values(), ...SETS, ...Object.values(BLUEPRINTS).flat().flatMap((b) => [b, ...b.parts])].map((x) => x.e);
+    for (const e of pics) expect(existsSync(`public/emoji/${emojiFile(e)}.svg`), e).toBe(true);
+    for (const p of HOUSE) if (p.needs) expect(PIECES.has(p.needs), p.id).toBe(true);
+    for (const s of SETS) { const g = giftsFor(new Set(s.pieces.map((p) => p.id))); expect(g.length, s.id).toBeGreaterThan(0); expect(giftsFor(new Set(s.pieces.slice(1).map((p) => p.id)))).toEqual([]); }
+  });
+  it("mảnh ghép: đủ mảnh thì xong món, phần dư thành rương", () => {
+    for (const r of Object.keys(BLUEPRINTS)) { const need = BLUEPRINTS[r].reduce((a, b) => a + b.parts.length, 0); expect(assemble(r, 0).items.some((x) => x.got > 0)).toBe(false); const a = assemble(r, need + 2); expect(a.items.every((x) => x.done)).toBe(true); expect(a.extra).toBe(2); }
+  });
+  it("mỗi khu vực có đủ bài để ghép xong mọi món", () => {
+    for (const r of Object.keys(BLUEPRINTS)) expect(lessons.filter((c) => (c.data as Lesson).region === r).length, r).toBeGreaterThanOrEqual(BLUEPRINTS[r].reduce((a, b) => a + b.parts.length, 0));
   });
 });

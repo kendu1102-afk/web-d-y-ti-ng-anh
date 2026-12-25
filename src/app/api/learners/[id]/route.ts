@@ -24,6 +24,7 @@ export const DELETE = route<Ctx>(async (req, ctx) => {
   const scope = new URL(req.url).searchParams.get("scope");
   if (scope === "history") await q("delete from conversations where learner_id=$1", [l.id]);
   else if (scope === "progress") {
-    for (const t of ["progress", "results", "reviews", "study_days", "conversations"]) await q(`delete from ${t} where learner_id=$1`, [l.id]);
+    for (const t of ["progress", "results", "reviews", "study_days", "conversations", "earnings", "owned"]) await q(`delete from ${t} where learner_id=$1`, [l.id]);
+    await q("update learners set coins=0, settings = (settings - 'wear') || '{\"hat\":\"\"}' where id=$1", [l.id]);
   } else await q("delete from learners where id=$1", [l.id]);
 });

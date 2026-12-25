@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import type { Earned } from "./rewards";
 import { defaultSettings, type ContentData, type Item, type Kind, type Learner, type LearnerSettings, type Lesson, type Word } from "./types";
 
 export async function api<T = any>(url: string, method = "GET", data?: unknown): Promise<T> {
@@ -16,7 +17,7 @@ export type Progress = {
   progress: { lesson_id: string; stars: number; best: number; attempts: number; day: string }[];
   results: { kind: string; ref: string; skill: string; correct: number; total: number; day: string }[];
   reviews: { word: string; box: number; due: string; right_count: number; wrong_count: number }[];
-  days: { day: string; seconds: number }[]; today: string;
+  days: { day: string; seconds: number }[]; today: string; coins: number;
 };
 type Me = { user: { id: string; email: string; role: string; has_pin: boolean; parent_unlocked: boolean } | null; learners: Learner[]; aiConfigured: boolean; mailConfigured: boolean };
 type App = {
@@ -24,7 +25,7 @@ type App = {
   items: <K extends Kind>(kind: K) => (Item<K>)[]; ready: boolean; words: Map<string, Word>;
   refresh: () => Promise<void>; refreshData: () => Promise<void>; pick: (id: string) => void;
   save: (s: Partial<LearnerSettings>, top?: Partial<Pick<Learner, "nickname" | "age_group" | "level">>) => Promise<void>;
-  record: (p: Record<string, unknown>) => Promise<void>; t: (vi: string, en: string) => string;
+  record: (p: Record<string, unknown>) => Promise<{ earned: Earned[] } | null>; t: (vi: string, en: string) => string;
   say: (text: string, o?: { rate?: number; lang?: string; onEnd?: () => void }) => void; hush: () => void; voice: "ok" | "none" | "loading"; speaking: boolean;
   todaySeconds: number; young: boolean; kid: boolean;
 };
@@ -98,8 +99,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [lid, studying]);
 
   const record = useCallback(async (p: Record<string, unknown>) => {
-    if (!lid) return;
-    try { await api("/api/progress", "POST", { learner: lid, ...p }); await refreshData(); } catch (e: any) { setError(e.message); }
+    if (!lid) return null;
+    try { const r = await api("/api/progress", "POST", { learner: lid, ...p }); await refreshData(); return r; } catch (e: any) { setError(e.message); return null; }
   }, [lid, refreshData]);
   const save = useCallback<App["save"]>(async (s, top) => { if (lid) { await api("/api/learners/" + lid, "PATCH", { settings: s, ...top }); await refresh(); } }, [lid, refresh]);
   const pick = useCallback((x: string) => { localStorage.setItem("vta_learner", x); setId(x); }, []);

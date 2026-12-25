@@ -30,6 +30,7 @@ Mở http://localhost:3000. Bản chạy thật: `npm run build` rồi `npm star
 | Bài học | 84 bài: Pre-A1 14, A1 10, A2 12, B1 12, B2 12, C1 12, C2 12 |
 | Trò chơi | 15 trò, có 3 mức khó, lưu kết quả, đưa từ sai vào lịch ôn |
 | Truyện, video | 6 truyện (có truyện rẽ nhánh), 2 video hoạt hình dựng từ nhân vật SVG của website |
+| Phần thưởng | Xu, trang phục cho nhân vật, mảnh ghép trên bản đồ, 7 bộ sưu tập, ngôi nhà mơ ước, xếp hạng tuần. Danh mục và mức thưởng ở `src/lib/rewards.ts` |
 | Kỹ năng | Phát âm (44 âm IPA, cặp âm tối thiểu, trọng âm, nối âm, ngữ điệu, nói đuổi), nghe, thẻ từ vựng, 66 điểm ngữ pháp, đọc, viết |
 | Hội thoại | 15 tình huống có kịch bản; thêm AI trả lời tự do nếu cấu hình khóa |
 | Kiểm tra | Đầu vào, theo kỹ năng, cuối cấp (Pre-A1, A1, A2, B1, B2, C1), luyện thi TOEIC, IELTS, TOEFL iBT, CEFR; PBT và CBT để tham khảo thang điểm cũ |

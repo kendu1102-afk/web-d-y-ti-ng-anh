@@ -43,6 +43,15 @@ create table if not exists progress (
   learner_id text not null references learners(id) on delete cascade, lesson_id text not null,
   stars int not null default 0, best int not null default 0, attempts int not null default 0,
   completed_at timestamptz not null default now(), primary key (learner_id, lesson_id));
+-- Phần thưởng: xu kiếm được (mỗi mốc một lần) và đồ đang có. Số dư nằm ở learners.coins
+alter table learners add column if not exists coins int not null default 0;
+create table if not exists earnings (
+  learner_id text not null references learners(id) on delete cascade, kind text not null, ref text not null,
+  amount int not null, created_at timestamptz not null default now(), primary key (learner_id, kind, ref));
+create index if not exists earnings_time on earnings(created_at);
+create table if not exists owned (
+  learner_id text not null references learners(id) on delete cascade, item text not null, pick_ref text,
+  created_at timestamptz not null default now(), primary key (learner_id, item), unique (learner_id, pick_ref));
 -- Kết quả trò chơi, bài kiểm tra, bài thi thử
 create table if not exists results (
   id text primary key, learner_id text not null references learners(id) on delete cascade,
@@ -65,7 +74,7 @@ create table if not exists app_meta (key text primary key, value text not null);
 -- Supabase tự mở schema public ra API bằng khóa anon. Bật RLS không kèm chính sách nào = chặn hết;
 -- website kết nối bằng chủ sở hữu bảng nên không bị ảnh hưởng.
 do $rls$ declare r record; begin
-  for r in select unnest(array['users','sessions','password_resets','learners','levels','content','media','progress','results','reviews','study_days','conversations','ai_usage','app_meta']) as n loop
+  for r in select unnest(array['users','sessions','password_resets','learners','levels','content','media','progress','earnings','owned','results','reviews','study_days','conversations','ai_usage','app_meta']) as n loop
     execute format('alter table %I enable row level security', r.n);
   end loop;
   for r in select unnest(array['courses','lessons','grammar_points','stories','videos','dialog_scenarios','exams','vocabulary','exercises']) as n loop
