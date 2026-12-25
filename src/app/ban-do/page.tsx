@@ -26,7 +26,7 @@ export default function MapPage() {
         {REGIONS.map((r) => { const ls = lessons(r.id), n = ls.filter((l) => done.has(l.id)).length; if (!ls.length) return null;
           return <button key={r.id} aria-pressed={sel === r.id} onClick={() => { setSel(r.id); say(r.en); }} className="absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl p-1 transition-transform hover:scale-105" style={{ left: `${r.x}%`, top: `${r.y}%` }}>
             <span className="grid size-12 place-items-center rounded-full border-4 sm:size-20" style={{ background: "#fff", borderColor: sel === r.id ? "#c8431a" : r.color }}><Pic e={r.emoji} size="62%" /></span>
-            <span className="mt-0.5 max-w-24 rounded-lg bg-white px-1.5 text-center text-[11px] font-bold leading-tight text-[#17343f] sm:max-w-36 sm:text-sm"><span className="sr-only sm:not-sr-only">{r.name} </span>{n}/{ls.length}</span>
+            <span className="mt-0.5 max-w-24 rounded-lg bg-white px-1.5 text-center text-[11px] font-bold leading-tight text-[#17343f] sm:max-w-36 sm:text-sm"><span className="sr-only lg:not-sr-only">{r.name} </span>{n}/{ls.length}</span>
             {current.id === r.id && <span className="pointer-events-none absolute -right-5 -top-3 w-9 sm:-right-9 sm:-top-6 sm:w-16"><Buddy who={settings.companion} hat={settings.hat} size="100%" /></span>}</button>; })}
       </div>
       <section className="card" aria-live="polite"><h2 className="flex items-center gap-2 text-2xl font-bold"><Pic e={region.emoji} size={36} />{t(region.name, region.en)}</h2>
