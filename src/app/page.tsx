@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, useApp } from "@/lib/client";
 import { LEVEL_INFO } from "@/content/levels";
-import { Actor, BUDDIES, Buddy, Pic, Scene, WordArt } from "@/components/art";
+import { BUDDIES, Buddy, Photo, Pic, Scene, WordArt } from "@/components/art";
 import { Note, Speak } from "@/components/ui";
 
 export default function Home() {
@@ -28,14 +28,14 @@ export default function Home() {
         </div>
       </section>
       <section className="bg-surface py-12"><div className="mx-auto grid max-w-6xl items-center gap-8 px-4 md:grid-cols-2 md:px-8">
-        <div><h2 className="text-3xl font-bold">Học từ bằng mắt, tai và cả cơ thể</h2><p className="mt-3 text-muted">Từ “run” có bạn nhỏ đang chạy, “sleep” có bạn đang ngủ. Bé nghe, nhìn, làm theo, rồi mới tới chữ viết.</p></div>
-        <div className="grid grid-cols-3 gap-3">{["run", "jump", "dance", "sleep", "eat"].map((a) => <button key={a} className="opt !grid place-items-center !p-2" onClick={() => say(a)} aria-label={`Nghe từ ${a}`}><Actor act={a} size={110} /><span className="word text-lg">{a}</span></button>)}{cat && <button className="opt !grid place-items-center !p-2" onClick={() => say("cat")} aria-label="Nghe từ cat"><WordArt w={cat} size={92} /><span className="word text-lg">cat</span></button>}</div></div></section>
+        <div><h2 className="text-3xl font-bold">Học từ bằng mắt, tai và cả cơ thể</h2><p className="mt-3 text-muted">Từ “run” có ảnh người chạy thật, “sleep” có chú mèo đang ngủ. Bé nghe, nhìn, làm theo, rồi mới tới chữ viết.</p></div>
+        <div className="grid grid-cols-3 gap-3">{["run", "jump", "dance", "sleep", "eat"].map((a) => <button key={a} className="opt !grid place-items-center !p-2" onClick={() => say(a)} aria-label={`Nghe từ ${a}`}><Photo word={a} size={110} /><span className="word text-lg">{a}</span></button>)}{cat && <button className="opt !grid place-items-center !p-2" onClick={() => say("cat")} aria-label="Nghe từ cat"><WordArt w={cat} size={92} /><span className="word text-lg">cat</span></button>}</div></div></section>
       <section className="mx-auto max-w-6xl px-4 py-12 md:px-8"><h2 className="text-3xl font-bold">Một lộ trình, bảy chặng</h2><p className="mt-2 text-muted">Đủ bài cho cả bảy cấp, từ Pre-A1 đến C2. Mỗi cấp có mục tiêu, ngữ pháp và bài kiểm tra cuối cấp.</p>
         <ol className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">{LEVEL_INFO.map((l) => <li key={l.code} className="card !p-4"><b className="text-xl">{l.name}</b><p>{l.title}</p><p className="mt-1 text-sm text-muted">{l.outcomes[0]}</p><span className="chip mt-2">{l.status === "full" ? "Đủ bài cốt lõi" : "Có bài mẫu"}</span></li>)}</ol></section>
       <section className="bg-surface py-12"><div className="mx-auto max-w-6xl px-4 md:px-8"><h2 className="text-3xl font-bold">Phụ huynh nắm quyền</h2>
         <ul className="mt-4 grid gap-4 text-muted md:grid-cols-3"><li>Micro, ghi âm và trò chuyện AI của trẻ mặc định tắt. Chỉ phụ huynh bật được bằng mã PIN.</li><li>Đặt thời lượng mỗi ngày. Đủ giờ, nhân vật sẽ rủ bé nghỉ. Nghỉ học không bị mất sao.</li><li>Không quảng cáo, không mua vật phẩm, không trò chuyện với người lạ. Chỉ cần biệt danh.</li></ul>
         <div className="mt-6 flex items-center gap-3"><Speak text="See you soon!" label="See you soon!" /><Link href="/quyen-rieng-tu" className="font-semibold text-teal underline">Quyền riêng tư</Link></div></div></section>
-      <footer className="px-4 py-6 text-center text-sm text-muted">Hình minh họa từ vựng: Twemoji (CC-BY 4.0). Nhân vật, hoạt ảnh và bài học do Bé Học Tốt tự tạo.</footer>
+      <footer className="px-4 py-6 text-center text-sm text-muted">Nhân vật, ngôi nhà, khung cảnh và bài học do Bé Học Tốt tự tạo. <Link href="/nguon-anh" className="underline">Nguồn ảnh và giấy phép</Link></footer>
     </>
   );
 }

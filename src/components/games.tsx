@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { shuffle, useApp } from "@/lib/client";
 import type { Exercise, Skill, Word } from "@/lib/types";
 import { RIDDLES } from "@/content/extra";
-import { Actor, Buddy, Pic, Scene, WordArt } from "./art";
+import { Buddy, Photo, Pic, Scene, WordArt } from "./art";
 import { ScenarioPlayer } from "./scenario";
 import { StoryPlayer } from "./story";
 import { Runner } from "./runner";
@@ -61,9 +61,9 @@ function Phonics({ pool, level, onDone }: Props) {
     return cand.filter((w) => !seen.has(firstSound(w)) && seen.add(firstSound(w))).slice(0, ROUNDS).map((w) => { const s = firstSound(w); const right = shuffle(all.filter((x) => x.en !== w.en && firstSound(x) === s))[0]; return { prompt: <span>Từ nào bắt đầu bằng âm <b className="text-brand">/{s}/</b> như “{w.en}”?</span>, say: w.en, options: shuffle([right, ...others(all, right, level + 1, (x) => firstSound(x) !== s)]).map((x) => ({ key: x.en, label: x.en, node: <span className="flex items-center justify-center gap-3"><Pic e={x.emoji} size={48} />{x.en}</span> })), answer: right.en, word: right.en, explain: `${w.en} và ${right.en} cùng bắt đầu bằng /${s}/` }; }); }, []); // eslint-disable-line
   return <Pick rounds={rounds} onDone={onDone} />;
 }
-const ACTS: [string, string, string][] = [["run", "Run!", "Chạy"], ["jump", "Jump!", "Nhảy lên"], ["sleep", "Go to sleep!", "Đi ngủ"], ["eat", "Eat your rice!", "Ăn cơm"], ["dance", "Let's dance!", "Cùng nhảy múa"], ["drink", "Drink your milk!", "Uống sữa"], ["read", "Read a book!", "Đọc sách"], ["sing", "Sing a song!", "Hát một bài"], ["swim", "Let's swim!", "Cùng bơi"], ["wave", "Wave your hand!", "Vẫy tay"]];
+const ACTS: [string, string, string][] = [["run", "Run!", "Chạy"], ["jump", "Jump!", "Nhảy lên"], ["sleep", "Go to sleep!", "Đi ngủ"], ["eat", "Eat your lunch!", "Ăn trưa"], ["dance", "Let's dance!", "Cùng nhảy múa"], ["drink", "Drink some water!", "Uống nước"], ["read", "Read a book!", "Đọc sách"], ["sing", "Sing a song!", "Hát một bài"], ["swim", "Let's swim!", "Cùng bơi"], ["wave", "Wave your hand!", "Vẫy tay"]];
 function ActionGame({ level, onDone }: Props) {
-  const rounds = useMemo<Round[]>(() => shuffle(ACTS).slice(0, ROUNDS).map((a) => ({ prompt: <span className="word text-3xl">{a[1]}</span>, say: a[1], options: shuffle([a, ...shuffle(ACTS.filter((x) => x !== a)).slice(0, level + 1)]).map((x) => ({ key: x[0], node: <Actor act={x[0]} size={120} label="" />, label: x[2] })), answer: a[0], word: a[0], explain: `${a[1]} = ${a[2]}!` })), []); // eslint-disable-line
+  const rounds = useMemo<Round[]>(() => shuffle(ACTS).slice(0, ROUNDS).map((a) => ({ prompt: <span className="word text-3xl">{a[1]}</span>, say: a[1], options: shuffle([a, ...shuffle(ACTS.filter((x) => x !== a)).slice(0, level + 1)]).map((x) => ({ key: x[0], node: <Photo word={x[0]} size={120} label="" />, label: x[2] })), answer: a[0], word: a[0], explain: `${a[1]} = ${a[2]}!` })), []); // eslint-disable-line
   return <Pick rounds={rounds} onDone={onDone} pictures />;
 }
 function Riddle({ onDone }: Props) {

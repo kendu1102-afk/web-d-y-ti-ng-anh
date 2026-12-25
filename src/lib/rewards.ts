@@ -33,7 +33,7 @@ export const SETS = [
   set("space", "Chuyến bay vũ trụ", "🪐", "🧑‍🚀 Phi hành gia|🛰️ Vệ tinh|🪐 Sao Thổ|👽 Bạn ngoài hành tinh|🛸 Đĩa bay|☄️ Sao chổi"),
   set("princess", "Vương quốc công chúa", "👸", "👸 Công chúa|🤴 Hoàng tử|🦄 Kỳ lân|💎 Viên ngọc|🪞 Gương thần|🏰 Lâu đài hồng"),
   set("vehicles", "Ga-ra xe", "🏎️", "🏎️ Xe đua|🚒 Xe cứu hỏa|🚓 Xe cảnh sát|🚂 Tàu hỏa|🚁 Trực thăng|🏍️ Mô tô"),
-  set("pets", "Ngôi nhà thú cưng", "🐶", "🐶 Cún con|🐱 Mèo con|🐹 Chuột hamster|🐰 Thỏ trắng|🦜 Vẹt biết nói|🐢 Rùa nhỏ"),
+  set("pets", "Ngôi nhà thú cưng", "🐶", "🐶 Cún con|🐱 Mèo con|🐹 Chuột hamster|🐰 Thỏ con|🦜 Vẹt biết nói|🐢 Rùa nhỏ"),
 ];
 /** Ngôi nhà mơ ước: phần sau cần phần trước (needs). */
 export const HOUSE: Piece[] = [

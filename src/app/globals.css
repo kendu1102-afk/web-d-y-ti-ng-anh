@@ -45,6 +45,7 @@ button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .5; 
 @keyframes breathe { 50% { transform: translateY(1.5px) scaleY(.985); } }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
 @keyframes talk { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+@keyframes chat { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } }
 @keyframes wag { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(12deg); } }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14%); } }
 @keyframes jump { 0%, 100% { transform: translateY(0) scaleY(.94); } 45% { transform: translateY(-34px) scaleY(1.03); } }
@@ -59,11 +60,11 @@ button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .5; 
 @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
 .breathe { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; } .blink { animation: blink 4.6s infinite; } .talk { animation: talk .28s ease-in-out infinite; }
-.wag { animation: wag 1.4s ease-in-out infinite; } .hop { animation: hop .8s ease-in-out 3; } .drift { animation: drift 9s ease-in-out infinite; }
+.chat { animation: chat .34s linear infinite; } .wag { animation: wag 1.4s ease-in-out infinite; } .hop { animation: hop .8s ease-in-out 3; } .drift { animation: drift 9s ease-in-out infinite; }
 .pop { animation: pop .28s ease-out; } .rise { animation: rise .35s ease-out both; } .bob { animation: breathe 2.6s ease-in-out infinite; }
 [data-motion="off"] *, [data-motion="off"] { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* Nút loa cạnh câu dài không bị co lại */
-button:has(> img[src="/emoji/1f50a.svg"]) { flex-shrink: 0; }
-button > img[src="/emoji/1f50a.svg"] { flex-shrink: 0; max-width: none; }
+button:has(> img[src="/emoji/1f50a.webp"]) { flex-shrink: 0; }
+button > img[src="/emoji/1f50a.webp"] { flex-shrink: 0; max-width: none; }

@@ -29,7 +29,7 @@ Mở http://localhost:3000. Bản chạy thật: `npm run build` rồi `npm star
 |---|---|
 | Bài học | 84 bài: Pre-A1 14, A1 10, A2 12, B1 12, B2 12, C1 12, C2 12 |
 | Trò chơi | 15 trò, có 3 mức khó, lưu kết quả, đưa từ sai vào lịch ôn |
-| Truyện, video | 6 truyện (có truyện rẽ nhánh), 2 video hoạt hình dựng từ nhân vật SVG của website |
+| Truyện, video | 6 truyện (có truyện rẽ nhánh), 2 video hoạt hình dựng từ nhân vật 3D của website |
 | Phần thưởng | Xu, trang phục cho nhân vật, mảnh ghép trên bản đồ, 7 bộ sưu tập, ngôi nhà mơ ước, xếp hạng tuần. Danh mục và mức thưởng ở `src/lib/rewards.ts` |
 | Kỹ năng | Phát âm (44 âm IPA, cặp âm tối thiểu, trọng âm, nối âm, ngữ điệu, nói đuổi), nghe, thẻ từ vựng, 66 điểm ngữ pháp, đọc, viết |
 | Hội thoại | 15 tình huống có kịch bản; thêm AI trả lời tự do nếu cấu hình khóa |
@@ -46,7 +46,7 @@ Mở http://localhost:3000. Bản chạy thật: `npm run build` rồi `npm star
 - **Giọng đọc là giọng của trình duyệt**, chất lượng khác nhau tùy máy. Máy không có giọng tiếng Anh sẽ hiện thông báo và hiện chữ thay thế.
 - Nhận giọng nói phụ thuộc trình duyệt (Chrome, Edge tốt nhất). Trình duyệt có thể gửi âm thanh về hãng của nó để xử lý.
 - Đề luyện thi là bộ câu tự biên soạn, rút gọn. Không quy ra điểm chính thức.
-- Nhân vật được vẽ bằng mã, không thêm được từ trang quản trị.
+- Nhân vật là hình 3D dựng sẵn (`public/art`), không thêm được từ trang quản trị.
 - Chưa có xác minh email, quên mật khẩu, và chuyển hồ sơ học thử sang tài khoản mới.
 - Bộ đếm chống dò mật khẩu nằm trong bộ nhớ từng máy chủ. Khi chạy nhiều máy cần chuyển sang Redis hoặc tường lửa của nhà cung cấp.
 - Nội dung nên được giáo viên tiếng Anh duyệt. Trước khi mở cho trẻ em ngoài gia đình, cần luật sư rà quy định bảo vệ dữ liệu cá nhân của trẻ em.
@@ -151,4 +151,4 @@ tests/            kiểm thử đơn vị
 
 ## Giấy phép tài nguyên
 
-Emoji: Twemoji, © Twitter và cộng đồng, CC-BY 4.0. Phông Baloo 2 và Be Vietnam Pro: SIL OFL. Nhân vật, cảnh và video vẽ riêng cho website.
+Ảnh từ vựng (`public/photo`): ảnh chụp thật từ Unsplash (giấy phép Unsplash) và Flickr qua Open Images (CC BY 2.0), đã cắt vuông; tác giả từng ảnh ở `src/content/photos.ts` và trang `/nguon-anh`. Biểu tượng 3D: Fluent Emoji © Microsoft, MIT; dự phòng: Twemoji, © Twitter và cộng đồng, CC-BY 4.0. Nhân vật, trang phục, ngôi nhà, khung cảnh (`public/art`): tự dựng 3D bằng Blender. Phông Baloo 2 và Be Vietnam Pro: SIL OFL. Nhân vật, cảnh và video vẽ riêng cho website.

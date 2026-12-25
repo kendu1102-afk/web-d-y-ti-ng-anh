@@ -18,12 +18,9 @@ export default function MapPage() {
   const firstOpen = list.findIndex((l) => !done.has(l.id));
   return (
     <Page title={t("Bản đồ khám phá", "Adventure map")}>
-      <div className="relative overflow-hidden rounded-card border border-line" style={{ aspectRatio: "10/8", background: "#7cc7e2" }}>
+      <div className="relative overflow-hidden rounded-card border border-line" style={{ aspectRatio: "10/8", background: "#2d7f9f url(/art/map.webp) center/cover" }}>
         <svg viewBox="0 0 100 80" className="absolute inset-0 h-full w-full" aria-hidden>
-          <path d="M4 26 C6 8 28 4 48 7 C70 2 96 6 96 24 C99 44 98 70 86 75 C60 79 30 79 12 75 C0 68 3 44 4 26z" fill="#a7d58c" stroke="#f6e3b0" strokeWidth="2.4" /><path d="M30 36 C36 30 54 31 58 39 C60 48 48 53 38 50 C28 48 26 42 30 36z" fill="#58b4dd" stroke="#f6e3b0" />
-          <path d="M8 22 l7 -11 7 11z M18 23 l6 -9 6 9z" fill="#8d9f94" /><path d="M13 14 l2 -3 2 3z M22.4 16.5 l1.6 -2.5 1.6 2.5z" fill="#fff" />
-          <polyline points={REGIONS.map((r) => `${r.x},${r.y * 0.8}`).join(" ")} fill="none" stroke="#fff7df" strokeWidth="1.6" strokeDasharray="1 2.6" strokeLinecap="round" />
-          <g className="a drift" fill="#fff" opacity=".85"><ellipse cx="52" cy="13" rx="7" ry="2.4" /><ellipse cx="56" cy="11.6" rx="4" ry="2.6" /></g></svg>
+          <polyline points={REGIONS.map((r) => `${r.x},${r.y * 0.8}`).join(" ")} fill="none" stroke="#fff7df" strokeWidth="1.6" strokeDasharray="1 2.6" strokeLinecap="round" /></svg>
         {REGIONS.map((r) => { const ls = lessons(r.id), n = ls.filter((l) => done.has(l.id)).length; if (!ls.length) return null;
           return <button key={r.id} aria-pressed={sel === r.id} onClick={() => { setSel(r.id); say(r.en); }} className="absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl p-1 transition-transform hover:scale-105" style={{ left: `${r.x}%`, top: `${r.y}%` }}>
             <span className="grid size-12 place-items-center rounded-full border-4 sm:size-20" style={{ background: "#fff", borderColor: sel === r.id ? "#c8431a" : r.color }}><Pic e={r.emoji} size="62%" /></span>

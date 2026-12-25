@@ -6,11 +6,31 @@ import { PLACEMENT, RIDDLES } from "@/content/extra";
 import { validateContent } from "@/lib/validate";
 import { nextReview, starsFor } from "@/lib/srs";
 import { hashSecret, verifySecret } from "@/lib/password";
+import { ITEM_PHOTOS, PHOTOS } from "@/content/photos";
 import { emojiFile } from "@/lib/emoji";
 import { assemble, BLUEPRINTS, giftsFor, HOUSE, OUTFITS, PIECES, SETS } from "@/lib/rewards";
 import type { Lesson } from "@/lib/types";
 
 const lessons = ALL_CONTENT.filter((c) => c.kind === "lesson");
+
+describe("hình minh họa", () => {
+  it("mỗi ảnh có tệp, tác giả, nguồn, giấy phép và gắn với một từ có thật", () => {
+    const words = new Set(lessons.flatMap((l) => (l.data as Lesson).words.flatMap((w) => [w.en, w.anim ?? ""])));
+    for (const [word, [file, by, url, license]] of Object.entries(PHOTOS)) { expect(existsSync(`public/photo/${file}.webp`), word).toBe(true); expect(words.has(word), word).toBe(true); expect(by, word).not.toBe(""); expect(url).toMatch(/^https:/); expect(["Unsplash", "CC BY 2.0"]).toContain(license); }
+  });
+  it("mỗi ảnh đồ sưu tập có tệp và thuộc một món có thật", () => {
+    const e = new Set([...SETS.flatMap((s) => s.pieces), ...Object.values(BLUEPRINTS).flat().flatMap((b) => [b, ...b.parts])].map((x) => x.e));
+    for (const [k, [file, by, url]] of Object.entries(ITEM_PHOTOS)) { expect(e.has(k), k).toBe(true); expect(existsSync(`public/photo/${file}.webp`), k).toBe(true); expect(by, k).not.toBe(""); expect(url).toMatch(/^https:/); }
+  });
+  it("mọi trang phục, phần nhà và khung cảnh đều có lớp hình", () => {
+    const art = (p: string) => expect(existsSync(`public/art/${p}.webp`), p).toBe(true);
+    for (const o of OUTFITS) { const n = o.id.slice(2); if (o.slot === "body") { art(`buddy/body-${n}-d`); art(`buddy/body-${n}-u`); } else if (o.slot !== "hat") art(`buddy/${o.slot}-${n}`); }
+    for (const w of ["fox", "bunny", "bear", "robot"]) { art(`buddy/t-${w}-d`); art(`buddy/t-${w}-u`); for (const m of ["happy", "cheer", "thinking", "talking"]) art(`buddy/h-${w}-${m}`); }
+    for (const h of HOUSE) { art(`house/${h.id.slice(2)}`); art(`house/i-${h.id.slice(2)}`); }
+    art("map");
+    for (const s of ["forest", "river", "farm", "city", "home", "market", "station", "school", "airport", "sky"]) art(`scene/${s}`);
+  });
+});
 
 describe("nội dung", () => {
   it("mọi nội dung hợp lệ theo lược đồ xuất bản", () => {
@@ -44,8 +64,8 @@ describe("nội dung", () => {
   });
   it("mọi hình minh họa đều có tệp", () => {
     const text = JSON.stringify(ALL_CONTENT);
-    for (const l of lessons) for (const w of (l.data as Lesson).words) expect(existsSync(`public/emoji/${emojiFile(w.emoji)}.svg`), `${w.en} ${w.emoji}`).toBe(true);
-    for (const e of new Set(text.match(/\p{Extended_Pictographic}\uFE0F?/gu))) expect(existsSync(`public/emoji/${emojiFile(e)}.svg`), e).toBe(true);
+    for (const l of lessons) for (const w of (l.data as Lesson).words) expect(existsSync(`public/emoji/${emojiFile(w.emoji)}.webp`), `${w.en} ${w.emoji}`).toBe(true);
+    for (const e of new Set(text.match(/\p{Extended_Pictographic}\uFE0F?/gu))) expect(existsSync(`public/emoji/${emojiFile(e)}.webp`), e).toBe(true);
   });
   it("trang truyện rẽ nhánh tới trang tồn tại và có kết thúc", () => {
     for (const s of ALL_CONTENT.filter((c) => c.kind === "story")) {
@@ -90,7 +110,7 @@ describe("phần thưởng", () => {
   it("mã không trùng, có hình, phần cần trước tồn tại, bộ nào cũng có quà", () => {
     const ids = [...OUTFITS, ...SETS.flatMap((s) => s.pieces), ...HOUSE].map((x) => x.id); expect(new Set(ids).size).toBe(ids.length);
     const pics = [...OUTFITS, ...PIECES.values(), ...SETS, ...Object.values(BLUEPRINTS).flat().flatMap((b) => [b, ...b.parts])].map((x) => x.e);
-    for (const e of pics) expect(existsSync(`public/emoji/${emojiFile(e)}.svg`), e).toBe(true);
+    for (const e of pics) expect(existsSync(`public/emoji/${emojiFile(e)}.webp`), e).toBe(true);
     for (const p of HOUSE) if (p.needs) expect(PIECES.has(p.needs), p.id).toBe(true);
     for (const s of SETS) { const g = giftsFor(new Set(s.pieces.map((p) => p.id))); expect(g.length, s.id).toBeGreaterThan(0); expect(giftsFor(new Set(s.pieces.slice(1).map((p) => p.id)))).toEqual([]); }
   });

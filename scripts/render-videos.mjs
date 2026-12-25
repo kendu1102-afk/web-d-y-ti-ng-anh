@@ -1,4 +1,4 @@
-// Quay hoạt hình SVG của website thành video WebM(cần ffmpeg).
+// Quay cảnh nhân vật của website thành video WebM (cần ffmpeg).
 // Dùng: chạy website (npm run dev) rồi: node scripts/render-videos.mjs [http://localhost:3000]
 import { createRequire } from "node:module";
 import { execFile } from "node:child_process";
