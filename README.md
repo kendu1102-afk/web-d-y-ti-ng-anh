@@ -68,6 +68,9 @@ Chép `.env.example` thành `.env.local`. Không đưa tệp này lên GitHub.
 | `ANTHROPIC_MODEL` | Mặc định `claude-opus-5-6` |
 | `AI_DAILY_TURNS`, `AI_GLOBAL_DAILY_TURNS` | Trần lượt AI mỗi ngày cho một hồ sơ và toàn hệ thống |
 | `ADMIN_EMAIL` | Email này khi đăng ký sẽ thành quản trị. **Đăng ký ngay sau khi đưa website lên**, vì chưa có xác minh email |
+| `SMTP_USER`, `SMTP_PASS` | Hộp thư gửi email đặt lại mật khẩu. Xem mục Quên mật khẩu |
+| `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM` | Mặc định `smtp.gmail.com`, `465`, và chính `SMTP_USER` |
+| `SITE_URL` | Địa chỉ website ghi trong email. Trên Vercel tự lấy tên miền chính |
 | `SEED_DEMO` | `true` để tạo tài khoản demo |
 
 ### AI
@@ -75,6 +78,21 @@ Chép `.env.example` thành `.env.local`. Không đưa tệp này lên GitHub.
 Tạo khóa tại https://platform.claude.com, điền `ANTHROPIC_API_KEY`, khởi động lại. Với hồ sơ trẻ em, phụ huynh phải tự bật AI trong Khu vực phụ huynh. Tin nhắn được che email và số dài trước khi gửi, không kèm biệt danh.
 
 Mô hình mặc định yêu cầu tổ chức cho phép lưu dữ liệu 30 ngày. Khi mô hình từ chối một câu vì lý do an toàn, API tự chuyển sang mô hình dự phòng. Muốn rẻ hơn, đặt `ANTHROPIC_MODEL=claude-haiku-5-5`.
+
+### Quên mật khẩu
+
+Có hai cách, đều tạo đường dẫn dùng một lần và đăng xuất mọi thiết bị sau khi đổi:
+
+- **Gửi email tự động (hạn 30 phút).** Với Gmail: bật xác minh 2 bước, tạo mật khẩu ứng dụng tại https://myaccount.google.com/apppasswords, điền `SMTP_USER` (địa chỉ Gmail) và `SMTP_PASS` (mật khẩu ứng dụng) rồi Redeploy. Nên dùng một hộp thư riêng cho website, vì người nhận thấy địa chỉ này.
+- **Quản trị tạo hộ (hạn 24 giờ).** Trang `/quan-tri` → Đặt lại mật khẩu. Dùng được ngay, không cần email.
+
+Quản trị viên quên mật khẩu của chính mình mà chưa bật email: mở SQL Editor của CSDL, thay hai chỗ in hoa rồi chạy lệnh dưới, sau đó mở `/dat-lai-mat-khau#ma=CHUOI-NGAU-NHIEN-DAI` trong vòng một giờ. Chuỗi phải từ 20 ký tự, tự gõ ngẫu nhiên.
+
+```sql
+insert into password_resets (token_hash, user_id, expires_at)
+select encode(sha256('CHUOI-NGAU-NHIEN-DAI'::bytea), 'hex'), id, now() + interval '1 hour'
+from users where email = 'EMAIL-QUAN-TRI';
+```
 
 ### Giọng nói
 

@@ -1,12 +1,19 @@
+import { after } from "next/server";
 import { z } from "zod";
 import { q } from "@/lib/db";
-import { hashSecret, newId, verifySecret } from "@/lib/password";
-import { body, createSession, destroySession, HttpError, rateLimit, requireUser, route, setParentUnlock } from "@/lib/server";
+import { mailReady, sendResetMail } from "@/lib/mail";
+import { hashSecret, newId, sha256, verifySecret } from "@/lib/password";
+import { body, createReset, createSession, destroySession, HttpError, rateLimit, requireUser, route, setParentUnlock } from "@/lib/server";
 
 const email = z.string().trim().toLowerCase().email().max(200);
+const password = z.string().min(8, "tối thiểu 8 ký tự").max(100);
+const pin = z.string().regex(/^\d{4,6}$/, "PIN gồm 4-6 chữ số");
+const RESET_MINUTES = 30;
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("register"), email, password: z.string().min(8, "tối thiểu 8 ký tự").max(100), pin: z.string().regex(/^\d{4,6}$/, "PIN gồm 4-6 chữ số"), consent: z.literal(true) }),
+  z.object({ action: z.literal("register"), email, password, pin, consent: z.literal(true) }),
   z.object({ action: z.literal("login"), email, password: z.string().max(100) }),
+  z.object({ action: z.literal("forgot"), email }),
+  z.object({ action: z.literal("reset"), token: z.string().min(20).max(100), password, pin: pin.optional() }),
   z.object({ action: z.literal("guest") }),
   z.object({ action: z.literal("logout") }),
   z.object({ action: z.literal("unlock"), secret: z.string().max(100) }),
@@ -32,6 +39,32 @@ export const POST = route(async (req) => {
       rateLimit("login:" + ip + b.email, 10, 600_000);
       const [u] = await q<{ id: string; password_hash: string }>("select id,password_hash from users where email=$1", [b.email]);
       if (!u || !(await verifySecret(b.password, u.password_hash))) throw new HttpError(401, "Email hoặc mật khẩu không đúng.");
+      await createSession(u.id);
+      return;
+    }
+    case "forgot": {
+      if (!mailReady()) throw new HttpError(503, "Website chưa bật gửi email. Hãy nhờ người quản trị tạo đường dẫn đặt lại.");
+      rateLimit("forgot:" + ip, 5, 3600_000);
+      // Làm sau khi đã trả lời, để nội dung và thời gian trả lời không cho biết email nào có tài khoản.
+      after(async () => {
+        try {
+          const [u] = await q<{ id: string }>(
+            `select id from users u where email=$1 and role <> 'guest'
+             and not exists (select 1 from password_resets r where r.user_id=u.id and r.created_at > now() - interval '2 minutes')`, [b.email]);
+          if (u) await sendResetMail(b.email, await createReset(u.id, RESET_MINUTES), RESET_MINUTES);
+        } catch (e) { console.error("Không gửi được email đặt lại mật khẩu:", (e as Error).message); }
+      });
+      return;
+    }
+    case "reset": {
+      rateLimit("reset:" + ip, 10, 600_000);
+      // Một câu lệnh duy nhất: mã chỉ dùng được một lần, các mã khác và mọi phiên cũ bị hủy cùng lúc.
+      const [u] = await q<{ id: string }>(
+        `with t as (delete from password_resets where user_id = (select user_id from password_resets where token_hash=$1 and expires_at > now()) returning user_id),
+              s as (delete from sessions where user_id in (select user_id from t))
+         update users set password_hash=$2, pin_hash=coalesce($3, pin_hash) where id in (select user_id from t) returning id`,
+        [sha256(b.token), await hashSecret(b.password), b.pin ? await hashSecret(b.pin) : null]);
+      if (!u) throw new HttpError(400, "Đường dẫn đã hết hạn hoặc đã được dùng. Hãy xin đường dẫn mới.");
       await createSession(u.id);
       return;
     }

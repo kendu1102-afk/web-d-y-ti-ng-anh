@@ -33,6 +33,13 @@ export async function requireUser() {
   if (!u) throw new HttpError(401, "Vui lòng đăng nhập.");
   return u;
 }
+/** Tạo mã đặt lại mật khẩu dùng một lần. CSDL chỉ giữ bản băm. */
+export async function createReset(userId: string, minutes: number) {
+  const t = randomBytes(32).toString("base64url");
+  await q("delete from password_resets where expires_at < now()");
+  await q("insert into password_resets(token_hash,user_id,expires_at) values($1,$2, now() + ($3 || ' minutes')::interval)", [sha256(t), userId, String(minutes)]);
+  return t;
+}
 export async function setParentUnlock(minutes: number) {
   const t = await token();
   if (t) await q("update sessions set parent_until = now() + ($2 || ' minutes')::interval where token_hash=$1", [sha256(t), String(minutes)]);

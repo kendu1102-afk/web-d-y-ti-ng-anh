@@ -7,6 +7,10 @@ create table if not exists users (
 create table if not exists sessions (
   token_hash text primary key, user_id text not null references users(id) on delete cascade,
   parent_until timestamptz, expires_at timestamptz not null);
+-- Mã đặt lại mật khẩu: chỉ lưu bản băm, dùng một lần
+create table if not exists password_resets (
+  token_hash text primary key, user_id text not null references users(id) on delete cascade,
+  expires_at timestamptz not null, created_at timestamptz not null default now());
 -- Hồ sơ người học. Quan hệ phụ huynh - trẻ = learners.user_id
 create table if not exists learners (
   id text primary key, user_id text not null references users(id) on delete cascade,
@@ -61,7 +65,7 @@ create table if not exists app_meta (key text primary key, value text not null);
 -- Supabase tự mở schema public ra API bằng khóa anon. Bật RLS không kèm chính sách nào = chặn hết;
 -- website kết nối bằng chủ sở hữu bảng nên không bị ảnh hưởng.
 do $rls$ declare r record; begin
-  for r in select unnest(array['users','sessions','learners','levels','content','media','progress','results','reviews','study_days','conversations','ai_usage','app_meta']) as n loop
+  for r in select unnest(array['users','sessions','password_resets','learners','levels','content','media','progress','results','reviews','study_days','conversations','ai_usage','app_meta']) as n loop
     execute format('alter table %I enable row level security', r.n);
   end loop;
   for r in select unnest(array['courses','lessons','grammar_points','stories','videos','dialog_scenarios','exams','vocabulary','exercises']) as n loop

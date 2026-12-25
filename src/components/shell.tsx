@@ -14,7 +14,7 @@ export const NAV: { href: string; e: string; vi: string; en: string; young?: boo
   { href: "/doc-viet", e: "✏️", vi: "Đọc & viết", en: "Read & write" }, { href: "/kiem-tra", e: "✅", vi: "Kiểm tra", en: "Tests" }, { href: "/luyen-thi", e: "🎓", vi: "Luyện thi", en: "Exams" }, { href: "/tien-bo", e: "📈", vi: "Tiến bộ", en: "Progress" },
 ];
 const ADULT_MAIN = ["/hoc", "/lo-trinh", "/giao-vien", "/tu-vung"];
-const PUBLIC = ["/", "/dang-nhap", "/quyen-rieng-tu"];
+const PUBLIC = ["/", "/dang-nhap", "/dat-lai-mat-khau", "/quyen-rieng-tu"];
 const NO_LEARNER = ["/bat-dau", "/ho-so", "/quan-tri", "/phu-huynh"];
 
 export function Shell({ children }: { children: React.ReactNode }) {

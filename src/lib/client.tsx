@@ -18,7 +18,7 @@ export type Progress = {
   reviews: { word: string; box: number; due: string; right_count: number; wrong_count: number }[];
   days: { day: string; seconds: number }[]; today: string;
 };
-type Me = { user: { id: string; email: string; role: string; has_pin: boolean; parent_unlocked: boolean } | null; learners: Learner[]; aiConfigured: boolean };
+type Me = { user: { id: string; email: string; role: string; has_pin: boolean; parent_unlocked: boolean } | null; learners: Learner[]; aiConfigured: boolean; mailConfigured: boolean };
 type App = {
   me: Me | null; learner: Learner | null; settings: LearnerSettings; data: Progress | null; error: string;
   items: <K extends Kind>(kind: K) => (Item<K>)[]; ready: boolean; words: Map<string, Word>;

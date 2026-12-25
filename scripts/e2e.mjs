@@ -1,6 +1,7 @@
 // Kiểm thử trên trình duyệt thật. Chạy website với dữ liệu demo rồi: npm run e2e  (E2E_BASE để đổi địa chỉ)
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
+import { createServer } from "node:net";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const B = process.env.E2E_BASE ?? "http://localhost:3000", SHOT = process.env.E2E_SHOTS;
 if (SHOT) mkdirSync(SHOT, { recursive: true });
@@ -44,6 +45,37 @@ async function apiTests() {
   ok("API: xóa tiến độ", (await c.call("/api/progress?learner=" + id)).j.progress.length === 0);
   await c.call(`/api/learners/${id}`, "DELETE"); ok("API: xóa hồ sơ", (await c.call("/api/me")).j.learners.length === 0);
   await c.ctx.close(); await d.ctx.close();
+}
+// Máy chủ thư giả, chỉ chạy khi website được cấu hình SMTP_HOST=localhost SMTP_PORT=2525
+const inbox = []; const smtp = createServer((s) => { let data = false, buf = "", m = ""; s.on("error", () => {}); s.write("220 test\r\n"); s.on("data", (d) => { buf += d; let i; while ((i = buf.indexOf("\r\n")) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 2); if (data) { if (l === ".") { data = false; inbox.push(m); m = ""; s.write("250 ok\r\n"); } else m += l + "\n"; } else if (/^EHLO/.test(l)) s.write("250-test\r\n250 AUTH PLAIN\r\n"); else if (/^AUTH/.test(l)) s.write("235 ok\r\n"); else if (/^DATA/.test(l)) { data = true; s.write("354 go\r\n"); } else if (/^QUIT/.test(l)) { s.end("221 bye\r\n"); } else s.write("250 ok\r\n"); } }); });
+async function password() {
+  const a = await client(), b = await client(), adm = await client(), x = await client(), mail = `quen${Date.now()}@example.com`, auth = (c, d) => c.call("/api/auth", "POST", d);
+  await auth(a, { action: "register", email: mail, password: "matkhau123", pin: "2468", consent: true }); await a.call("/api/learners", "POST", { nickname: "Bé", age_group: "6-8", level: "pre-a1", settings: {} });
+  ok("Quên mật khẩu: phụ huynh không tạo được đường dẫn quản trị", (await a.call("/api/admin/reset", "POST", { email: mail, password: "matkhau123" })).s === 403);
+  await auth(adm, { action: "login", email: "admin@demo.vn", password: "admin1234" });
+  ok("Quên mật khẩu: quản trị phải nhập đúng mật khẩu của mình", (await adm.call("/api/admin/reset", "POST", { email: mail, password: "sai" })).s === 401);
+  const p = await open(adm, ""); await p.goto(`${B}/quan-tri`); await p.getByRole("button", { name: "Đặt lại mật khẩu" }).click(); await p.getByLabel("Email của tài khoản").fill(mail); await p.getByLabel("Mật khẩu quản trị của bạn").fill("admin1234"); await p.getByRole("button", { name: "Tạo đường dẫn" }).click(); const link = await p.locator("main code").innerText(); if (SHOT) await p.screenshot({ path: `${SHOT}/reset-admin.png` });
+  const other = (await adm.call("/api/admin/reset", "POST", { email: mail, password: "admin1234" })).j.token;
+  ok("Quên mật khẩu: mã sai bị từ chối", (await auth(x, { action: "reset", token: "x".repeat(43), password: "matkhaumoi1" })).s === 400);
+  const r = await open(b, "", 390, 844); await r.goto(link); await r.getByLabel("Mật khẩu mới", { exact: false }).first().fill("matkhaumoi1"); await r.getByLabel("Nhập lại mật khẩu mới").fill("khacnhau1"); await r.getByLabel("Mã PIN phụ huynh mới").fill("1357"); await r.getByRole("button", { name: "Lưu mật khẩu mới" }).click();
+  ok("Quên mật khẩu: hai ô khác nhau thì báo", await r.getByText("chưa giống nhau").isVisible()); if (SHOT) await r.screenshot({ path: `${SHOT}/reset-form.png` });
+  await r.getByLabel("Nhập lại mật khẩu mới").fill("matkhaumoi1"); await r.getByRole("button", { name: "Lưu mật khẩu mới" }).click(); await r.waitForURL(/\/(hoc|ho-so)/);
+  const me = (await b.call("/api/me")).j; ok("Quên mật khẩu: đặt lại xong tự đăng nhập, hồ sơ bé còn nguyên", me.user.email === mail && me.learners.length === 1);
+  ok("Quên mật khẩu: thiết bị cũ bị đăng xuất", !(await a.call("/api/me")).j.user);
+  ok("Quên mật khẩu: đường dẫn không dùng lại được", (await auth(x, { action: "reset", token: link.split("ma=")[1], password: "matkhau999" })).s === 400);
+  ok("Quên mật khẩu: các đường dẫn khác cũng bị hủy", (await auth(x, { action: "reset", token: other, password: "matkhau999" })).s === 400);
+  ok("Quên mật khẩu: mật khẩu cũ hết tác dụng, mật khẩu mới dùng được", (await auth(x, { action: "login", email: mail, password: "matkhau123" })).s === 401 && (await auth(x, { action: "login", email: mail, password: "matkhaumoi1" })).s === 200);
+  ok("Quên mật khẩu: PIN mới dùng được, PIN cũ không", (await auth(x, { action: "unlock", secret: "2468" })).s === 401 && (await auth(x, { action: "unlock", secret: "1357" })).s === 200);
+  const l = await open(await client(), "", 390, 844); await l.goto(`${B}/dang-nhap`); await l.getByRole("button", { name: "Quên mật khẩu?" }).click(); await l.waitForTimeout(500);
+  if (me.mailConfigured) {
+    await new Promise((res) => smtp.listen(2525, res)); const n = await client();
+    await l.getByLabel("Email").fill(mail); await l.getByRole("button", { name: "Gửi đường dẫn" }).click(); await l.getByText("sẽ tới trong vài phút").waitFor(); if (SHOT) await l.screenshot({ path: `${SHOT}/forgot.png` });
+    ok("Quên mật khẩu: email lạ nhận câu trả lời y hệt", (await auth(n, { action: "forgot", email: "khong-co@example.com" })).s === 200 && (await auth(n, { action: "forgot", email: mail })).s === 200);
+    for (let i = 0; i < 50 && !inbox.length; i++) await l.waitForTimeout(100); await l.waitForTimeout(800);
+    const raw = inbox.join(""), enc = /Content-Transfer-Encoding: base64/i.test(raw), text = enc ? Buffer.from(raw.split("\n\n").slice(1).join(""), "base64").toString() : raw.replace(/=\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))); const tok = text.match(/#ma=([\w-]{43})/)?.[1];
+    ok("Quên mật khẩu: gửi đúng một thư, đúng người", inbox.length === 1 && raw.includes(mail), String(inbox.length));
+    ok("Quên mật khẩu: đường dẫn trong thư dùng được", !!tok && (await auth(n, { action: "reset", token: tok, password: "matkhaumoi2" })).s === 200, text.slice(0, 300)); smtp.close();
+  } else ok("Quên mật khẩu: chưa bật email thì nói rõ", await l.getByText("chưa bật gửi email").isVisible() && (await auth(x, { action: "forgot", email: mail })).s === 503);
 }
 // Người chơi tự động: bấm ngẫu nhiên nút còn bấm được cho tới khi hiện màn kết thúc
 async function autoplay(p, end, ms = 55000) {
@@ -111,5 +143,5 @@ async function admin() {
 }
 const G = ["nghe-chon-hinh", "ghep-tu", "lat-the", "xep-cau", "dien-tu", "nghe-doan", "chu-cai", "san-am", "phieu-luu", "dong-vai", "phan-loai", "hanh-dong", "nhac-lai", "truyen-tranh", "cau-do"];
 const safe = (n, f) => f().catch((e) => ok(n, false, e.message.slice(0, 400)));
-await Promise.all([safe("Nhóm API", apiTests), ...[0, 5, 10].map((i) => safe("Nhóm trò chơi", () => games(G.slice(i, i + 5)))), safe("Nhóm bài học", learning), safe("Nhóm người lớn", adult), safe("Nhóm quản trị", admin), safe("Nhóm A2", () => level("a2", ["a2-last-trip", "a2-weekend-plans", "a2-weather", "a2-two-cities", "a2-cooking", "a2-doctor"], false)), safe("Nhóm A2", () => level("a2", ["a2-film", "a2-childhood", "a2-rules", "a2-phone", "a2-lights-out", "a2-tet"], true)), safe("Nhóm C1", () => level("c1", ["c1-hedging", "c1-inversion", "c1-tough-questions", "c1-research", "c1-subtext", "c1-leadership"], false)), safe("Nhóm C1", () => level("c1", ["c1-ethics", "c1-culture", "c1-contracts", "c1-storytelling", "c1-collocations", "c1-proposal"], true)), safe("Nhóm B2", () => level("b2", ["b2-disagree", "b2-negotiation", "b2-data", "b2-minutes", "b2-online-learning", "b2-regrets"], false)), safe("Nhóm B2", () => level("b2", ["b2-incident", "b2-renovation", "b2-idioms", "b2-future-work", "b2-mystery", "b2-essay"], true)), safe("Nhóm B1", () => level("b1", ["b1-interview", "b1-more-time", "b1-environment", "b1-work-email", "b1-process", "b1-fake-news"], false)), safe("Nhóm B1", () => level("b1", ["b1-people", "b1-technology", "b1-how-long", "b1-complaint", "b1-wrong-day", "b1-presentation"], true)), safe("Quét điện thoại", () => crawl("phuhuynh@demo.vn", 390, 844, "phone-kid")), safe("Quét máy tính", () => crawl("nguoilon@demo.vn", 1280, 860, "desktop-adult"))]);
+await Promise.all([safe("Nhóm API", apiTests), safe("Nhóm quên mật khẩu", password), ...[0, 5, 10].map((i) => safe("Nhóm trò chơi", () => games(G.slice(i, i + 5)))), safe("Nhóm bài học", learning), safe("Nhóm người lớn", adult), safe("Nhóm quản trị", admin), safe("Nhóm A2", () => level("a2", ["a2-last-trip", "a2-weekend-plans", "a2-weather", "a2-two-cities", "a2-cooking", "a2-doctor"], false)), safe("Nhóm A2", () => level("a2", ["a2-film", "a2-childhood", "a2-rules", "a2-phone", "a2-lights-out", "a2-tet"], true)), safe("Nhóm C1", () => level("c1", ["c1-hedging", "c1-inversion", "c1-tough-questions", "c1-research", "c1-subtext", "c1-leadership"], false)), safe("Nhóm C1", () => level("c1", ["c1-ethics", "c1-culture", "c1-contracts", "c1-storytelling", "c1-collocations", "c1-proposal"], true)), safe("Nhóm B2", () => level("b2", ["b2-disagree", "b2-negotiation", "b2-data", "b2-minutes", "b2-online-learning", "b2-regrets"], false)), safe("Nhóm B2", () => level("b2", ["b2-incident", "b2-renovation", "b2-idioms", "b2-future-work", "b2-mystery", "b2-essay"], true)), safe("Nhóm B1", () => level("b1", ["b1-interview", "b1-more-time", "b1-environment", "b1-work-email", "b1-process", "b1-fake-news"], false)), safe("Nhóm B1", () => level("b1", ["b1-people", "b1-technology", "b1-how-long", "b1-complaint", "b1-wrong-day", "b1-presentation"], true)), safe("Quét điện thoại", () => crawl("phuhuynh@demo.vn", 390, 844, "phone-kid")), safe("Quét máy tính", () => crawl("nguoilon@demo.vn", 1280, 860, "desktop-adult"))]);
 await browser.close(); console.log(`\n${out.filter(Boolean).length}/${out.length} đạt`); process.exit(out.every(Boolean) ? 0 : 1);
