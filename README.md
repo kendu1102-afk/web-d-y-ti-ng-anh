@@ -62,7 +62,7 @@ Chép `.env.example` thành `.env.local`. Không đưa tệp này lên GitHub.
 
 | Biến | Ý nghĩa |
 |---|---|
-| `DATABASE_URL` | Chuỗi kết nối PostgreSQL. Trống = CSDL nhúng |
+| `DATABASE_URL` | Chuỗi kết nối PostgreSQL. Trống = CSDL nhúng (trên Vercel thì bắt buộc). Có thể thay bằng `POSTGRES_URL` |
 | `PGLITE_DIR` | Nơi lưu CSDL nhúng |
 | `ANTHROPIC_API_KEY` | Khóa AI, chỉ dùng ở máy chủ. Trống = chỉ có hội thoại kịch bản |
 | `ANTHROPIC_MODEL` | Mặc định `claude-opus-5-6` |
@@ -102,12 +102,14 @@ npm run e2e
 
 `npm run e2e` cần website đang chạy với dữ liệu demo, và Playwright có trên máy. Nó mở trình duyệt thật, tự chơi hết 15 trò, học trọn một bài, đọc truyện, phát video, làm bài kiểm tra, thử quyền phụ huynh và quản trị, rồi quét các trang ở cỡ điện thoại và máy tính để tìm liên kết chết, tràn ngang, nút không tên.
 
-## Đưa lên mạng (Vercel + Supabase)
+## Đưa lên mạng (Vercel + Neon)
 
-1. Tạo CSDL Supabase như trên.
-2. Vercel → Add New Project → chọn kho mã này.
-3. Điền `DATABASE_URL`, `ADMIN_EMAIL`, và `ANTHROPIC_API_KEY` nếu dùng AI. Để trống `SEED_DEMO`.
-4. Deploy, rồi đăng ký ngay bằng `ADMIN_EMAIL`.
+1. Vercel → Add New → Project → Import kho mã này. Thêm biến `ADMIN_EMAIL`, bấm Deploy.
+2. Trong dự án: Storage → Create Database → Neon, vùng Singapore, nối vào dự án. Vercel tự điền `DATABASE_URL`.
+3. Deployments → bản mới nhất → Redeploy.
+4. Mở website, đăng ký ngay bằng `ADMIN_EMAIL`.
+
+Dùng Supabase cũng được: dán chuỗi kết nối vào `DATABASE_URL` (nối qua Storage thì Vercel tự điền `POSTGRES_URL`). `vercel.json` đặt máy chủ ở Singapore; nên tạo CSDL cùng vùng.
 
 Vercel bắt buộc có `DATABASE_URL` vì ổ đĩa ở đó không lưu lâu dài. Vercel giới hạn tệp tải lên khoảng 4,5MB mỗi lần; cần tệp lớn hơn thì chạy trên máy chủ Node riêng.
 

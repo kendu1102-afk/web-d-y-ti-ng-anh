@@ -56,11 +56,12 @@ create table if not exists conversations (
   id text primary key, learner_id text not null references learners(id) on delete cascade,
   scenario text not null, messages jsonb not null default '[]', created_at timestamptz not null default now());
 create table if not exists ai_usage (day date primary key, turns int not null default 0);
+create table if not exists app_meta (key text primary key, value text not null);
 
 -- Supabase tự mở schema public ra API bằng khóa anon. Bật RLS không kèm chính sách nào = chặn hết;
 -- website kết nối bằng chủ sở hữu bảng nên không bị ảnh hưởng.
 do $rls$ declare r record; begin
-  for r in select unnest(array['users','sessions','learners','levels','content','media','progress','results','reviews','study_days','conversations','ai_usage']) as n loop
+  for r in select unnest(array['users','sessions','learners','levels','content','media','progress','results','reviews','study_days','conversations','ai_usage','app_meta']) as n loop
     execute format('alter table %I enable row level security', r.n);
   end loop;
   for r in select unnest(array['courses','lessons','grammar_points','stories','videos','dialog_scenarios','exams','vocabulary','exercises']) as n loop

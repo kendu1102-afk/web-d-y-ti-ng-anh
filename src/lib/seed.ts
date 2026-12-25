@@ -1,20 +1,24 @@
 import type { Query } from "./db";
 import { ALL_CONTENT } from "@/content";
 import { LEVEL_INFO } from "@/content/levels";
-import { hashSecret, newId } from "./password";
+import { hashSecret, newId, sha256 } from "./password";
+import { SCHEMA } from "./schema";
 import { defaultSettings } from "./types";
 
-export async function seed(q: Query) {
-  for (const [i, l] of LEVEL_INFO.entries())
-    await q("insert into levels(code,position,data) values($1,$2,$3) on conflict(code) do update set data=excluded.data", [l.code, i, JSON.stringify(l)]);
-  for (const c of ALL_CONTENT)
-    await q(
-      `insert into content(id,kind,level,ages,position,status,data) values($1,$2,$3,$4,$5,$6,$7)
-       on conflict(kind,id) do update set level=excluded.level, ages=excluded.ages, position=excluded.position, data=excluded.data
-       where content.edited = false`,
-      [c.id, c.kind, c.level, c.ages, c.position, c.status, JSON.stringify(c.data)]);
+const isDemo = () => process.env.SEED_DEMO ? process.env.SEED_DEMO === "true" : !(process.env.DATABASE_URL || process.env.POSTGRES_URL);
 
-  const demo = process.env.SEED_DEMO ? process.env.SEED_DEMO === "true" : !process.env.DATABASE_URL;
+/** Đổi khi cấu trúc bảng, nội dung gốc hoặc chế độ demo đổi; giống nhau thì khỏi nạp lại. */
+export const seedVersion = () => sha256(JSON.stringify([SCHEMA, LEVEL_INFO, ALL_CONTENT, isDemo()]));
+
+export async function seed(q: Query) {
+  await q(`insert into levels(code,position,data) select code,position,data from jsonb_to_recordset($1::jsonb) as x(code text, position int, data jsonb)
+    on conflict(code) do update set data=excluded.data`, [JSON.stringify(LEVEL_INFO.map((l, i) => ({ code: l.code, position: i, data: l })))]);
+  await q(`insert into content(id,kind,level,ages,position,status,data)
+    select id,kind,level,ages,position,status,data from jsonb_to_recordset($1::jsonb) as x(id text, kind text, level text, ages text[], position int, status text, data jsonb)
+    on conflict(kind,id) do update set level=excluded.level, ages=excluded.ages, position=excluded.position, data=excluded.data
+    where content.edited = false`, [JSON.stringify(ALL_CONTENT)]);
+
+  const demo = isDemo();
   if (!demo) return;
   const [exists] = await q("select 1 as x from users where email='phuhuynh@demo.vn'");
   if (exists) return;
