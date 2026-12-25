@@ -87,11 +87,11 @@ async function adult() {
   await p.goto(`${B}/cai-dat`); await p.getByRole("switch", { name: "Giao diện tối" }).click(); await p.waitForTimeout(500); await p.goto(`${B}/hoc`); await p.waitForTimeout(600); ok("Cài đặt: giao diện tối được lưu", (await c.call("/api/me")).j.learners[0].settings.dark === true); if (SHOT) await p.screenshot({ path: `${SHOT}/adult-dark.png` });
   ok("Người lớn: không lỗi trình duyệt", !c.problems.length, c.problems.slice(0, 3).join(" | ")); await c.ctx.close();
 }
-async function a2(list, final) { // học trọn từng bài A2; lượt cuối làm bài kiểm tra cuối cấp
-  const c = await client(), id = await mk(c, "18+", "a2"), p = await open(c, id);
-  for (const l of list) { await p.goto(`${B}/bai-hoc/${l}`); await p.waitForSelector("main button"); ok(`A2: ${l}`, await autoplay(p, "Bạn làm được rồi!", 25000), (await p.locator("main").innerText()).slice(0, 200)); }
-  if (final) { await p.goto(`${B}/kiem-tra?cap=a2`); ok("A2: kiểm tra cuối cấp", await autoplay(p, "câu đúng", 30000)); }
-  ok("A2: không lỗi trình duyệt", !c.problems.length, c.problems.slice(0, 3).join(" | ")); await c.ctx.close();
+async function level(lv, list, final) { // học trọn từng bài của cấp; lượt cuối làm bài kiểm tra cuối cấp
+  const c = await client(), id = await mk(c, "18+", lv), p = await open(c, id);
+  for (const l of list) { await p.goto(`${B}/bai-hoc/${l}`); await p.waitForSelector("main button"); ok(`Bài: ${l}`, await autoplay(p, "Bạn làm được rồi!", 25000), (await p.locator("main").innerText()).slice(0, 200)); }
+  if (final) { await p.goto(`${B}/kiem-tra?cap=${lv}`); ok(`${lv}: kiểm tra cuối cấp`, await autoplay(p, "câu đúng", 30000)); }
+  ok(`${lv}: không lỗi trình duyệt`, !c.problems.length, c.problems.slice(0, 3).join(" | ")); await c.ctx.close();
 }
 async function crawl(email, w, h, tag) {
   const c = await client(); await c.call("/api/auth", "POST", { action: "login", email, password: "demo1234" }); await c.call("/api/auth", "POST", { action: "unlock", secret: "1234" }); const l = (await c.call("/api/me")).j.learners[0], p = await open(c, l.id, w, h);
@@ -111,5 +111,5 @@ async function admin() {
 }
 const G = ["nghe-chon-hinh", "ghep-tu", "lat-the", "xep-cau", "dien-tu", "nghe-doan", "chu-cai", "san-am", "phieu-luu", "dong-vai", "phan-loai", "hanh-dong", "nhac-lai", "truyen-tranh", "cau-do"];
 const safe = (n, f) => f().catch((e) => ok(n, false, e.message.slice(0, 400)));
-await Promise.all([safe("Nhóm API", apiTests), ...[0, 5, 10].map((i) => safe("Nhóm trò chơi", () => games(G.slice(i, i + 5)))), safe("Nhóm bài học", learning), safe("Nhóm người lớn", adult), safe("Nhóm quản trị", admin), safe("Nhóm A2", () => a2(["a2-last-trip", "a2-weekend-plans", "a2-weather", "a2-two-cities", "a2-cooking", "a2-doctor"], false)), safe("Nhóm A2", () => a2(["a2-film", "a2-childhood", "a2-rules", "a2-phone", "a2-lights-out", "a2-tet"], true)), safe("Quét điện thoại", () => crawl("phuhuynh@demo.vn", 390, 844, "phone-kid")), safe("Quét máy tính", () => crawl("nguoilon@demo.vn", 1280, 860, "desktop-adult"))]);
+await Promise.all([safe("Nhóm API", apiTests), ...[0, 5, 10].map((i) => safe("Nhóm trò chơi", () => games(G.slice(i, i + 5)))), safe("Nhóm bài học", learning), safe("Nhóm người lớn", adult), safe("Nhóm quản trị", admin), safe("Nhóm A2", () => level("a2", ["a2-last-trip", "a2-weekend-plans", "a2-weather", "a2-two-cities", "a2-cooking", "a2-doctor"], false)), safe("Nhóm A2", () => level("a2", ["a2-film", "a2-childhood", "a2-rules", "a2-phone", "a2-lights-out", "a2-tet"], true)), safe("Nhóm B1", () => level("b1", ["b1-interview", "b1-more-time", "b1-environment", "b1-work-email", "b1-process", "b1-fake-news"], false)), safe("Nhóm B1", () => level("b1", ["b1-people", "b1-technology", "b1-how-long", "b1-complaint", "b1-wrong-day", "b1-presentation"], true)), safe("Quét điện thoại", () => crawl("phuhuynh@demo.vn", 390, 844, "phone-kid")), safe("Quét máy tính", () => crawl("nguoilon@demo.vn", 1280, 860, "desktop-adult"))]);
 await browser.close(); console.log(`\n${out.filter(Boolean).length}/${out.length} đạt`); process.exit(out.every(Boolean) ? 0 : 1);

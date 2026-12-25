@@ -32,9 +32,9 @@ describe("nội dung", () => {
       if (d.grammar) expect(grammar).toContain(d.grammar);
     }
   });
-  it("cấp đủ bài có từ 10 bài, đủ bài đọc/viết ở A2, từ trong một bài không trùng hình hay nghĩa", () => {
+  it("cấp đủ bài có từ 10 bài, đủ bài đọc/viết ở A2, B1, từ trong một bài không trùng hình hay nghĩa", () => {
     for (const lv of LEVEL_INFO.filter((x) => x.status === "full")) expect(lessons.filter((l) => l.level === lv.code).length).toBeGreaterThanOrEqual(10);
-    for (const l of lessons.filter((x) => x.level === "a2")) {
+    for (const l of lessons.filter((x) => x.level === "a2" || x.level === "b1")) {
       const d = l.data as Lesson;
       expect(d.reading && d.writing && d.grammar, l.id).toBeTruthy();
       for (const k of ["en", "vi", "emoji"] as const) expect(new Set(d.words.map((w) => w[k])).size, l.id + k).toBe(d.words.length);
