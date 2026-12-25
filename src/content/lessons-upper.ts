@@ -1,7 +1,7 @@
 import type { Lesson } from "@/lib/types";
 import { choice, dialog, fill, order, pairs, typed, words } from "./build";
 
-/** Bài mẫu hoàn chỉnh cho A2-C2. Danh sách bài đang biên soạn nằm ở levels.ts (planned). */
+/** Bài a2 mở đầu cấp A2 (các bài sau ở lessons-a2.ts); B1-C2 mỗi cấp một bài mẫu. Danh sách bài đang biên soạn nằm ở levels.ts (planned). */
 export const UPPER: Record<"a2" | "b1" | "b2" | "c1" | "c2", Lesson & { id: string }> = {
   a2: {
     id: "a2-last-trip", title: "My Last Trip", titleVi: "Chuyến đi vừa rồi", topic: "Du lịch, quá khứ đơn", region: "airport", minutes: 18, grammar: "past-simple",
