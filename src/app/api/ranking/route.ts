@@ -6,11 +6,11 @@ import { ownLearner, requireUser, route } from "@/lib/server";
 export const GET = route(async (req) => {
   const u = await requireUser(); const l = await ownLearner(u, new URL(req.url).searchParams.get("learner") ?? "");
   if (u.role === "guest") return { state: "guest" };
-  if (!l.settings.ranking) return { state: "off" };
+  if (l.settings.ranking === false) return { state: "off" };
   const rows = await q<{ id: string; points: number; rank: number; total: number; settings: any }>(
     `with s as (select l.id, l.settings, sum(e.amount)::int as points from earnings e join learners l on l.id=e.learner_id join users u on u.id=l.user_id
        where e.created_at >= date_trunc('week', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh'
-         and l.age_group=$2 and u.role <> 'guest' and l.settings->>'ranking' = 'true' group by l.id),
+         and l.age_group=$2 and u.role <> 'guest' and coalesce(l.settings->>'ranking','true') <> 'false' group by l.id),
      r as (select *, rank() over (order by points desc)::int as rank, row_number() over (order by points desc, id) as n, count(*) over ()::int as total from s)
      select id, points, rank, total, settings from r where n <= 10 or id=$1 order by n`, [l.id, l.age_group]);
   return {

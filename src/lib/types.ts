@@ -59,6 +59,6 @@ export function defaultSettings(age: Age): LearnerSettings {
     viRatio: "high", style: "play", companion: "fox", hat: "", theme: age === "18+" ? "adult" : "kid", dark: false,
     sound: true, motion: true, subtitles: true, rate: young ? 0.75 : 0.95, uiLang: "vi",
     mic: !child, recording: !child, ai: !child, saveHistory: false,
-    dailyLimit: age === "3-5" ? 20 : age === "6-8" ? 30 : age === "9-12" ? 45 : 0, mode: child ? "map" : "list", wear: {}, ranking: false, // phụ huynh bật thì mới lên bảng xếp hạng
+    dailyLimit: age === "3-5" ? 20 : age === "6-8" ? 30 : age === "9-12" ? 45 : 0, mode: child ? "map" : "list", wear: {}, ranking: true, // phụ huynh tắt được
   };
 }
