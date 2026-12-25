@@ -15,7 +15,7 @@ export default function Home() {
   const cat = words.get("cat");
   return (
     <>
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 md:px-8"><span className="flex items-center gap-2 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}><Pic e="🌱" size={32} />Vườn Tiếng Anh</span><Link href={me?.user ? "/hoc" : "/dang-nhap"} className="btn btn-soft">{me?.user ? "Vào học" : "Đăng nhập"}</Link></header>
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 md:px-8"><span className="flex items-center gap-2 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}><Pic e="🌱" size={32} />Bé Học Tốt</span><Link href={me?.user ? "/hoc" : "/dang-nhap"} className="btn btn-soft">{me?.user ? "Vào học" : "Đăng nhập"}</Link></header>
       <section className="mx-auto max-w-6xl px-4 md:px-8">
         <Scene name="forest" label="Khu rừng với bốn nhân vật. Bấm vào nhân vật để nghe lời chào.">
           {BUDDIES.map((b) => <button key={b.id} className="w-[21%] max-w-44" aria-label={`Nghe ${b.vi} chào`} onClick={() => { setHi(b.id); say(b.line, { onEnd: () => setHi(null) }); }}><Buddy who={b.id} mood={hi === b.id ? "talking" : "happy"} size="100%" /></button>)}
@@ -35,7 +35,7 @@ export default function Home() {
       <section className="bg-surface py-12"><div className="mx-auto max-w-6xl px-4 md:px-8"><h2 className="text-3xl font-bold">Phụ huynh nắm quyền</h2>
         <ul className="mt-4 grid gap-4 text-muted md:grid-cols-3"><li>Micro, ghi âm và trò chuyện AI của trẻ mặc định tắt. Chỉ phụ huynh bật được bằng mã PIN.</li><li>Đặt thời lượng mỗi ngày. Đủ giờ, nhân vật sẽ rủ bé nghỉ. Nghỉ học không bị mất sao.</li><li>Không quảng cáo, không mua vật phẩm, không trò chuyện với người lạ. Chỉ cần biệt danh.</li></ul>
         <div className="mt-6 flex items-center gap-3"><Speak text="See you soon!" label="See you soon!" /><Link href="/quyen-rieng-tu" className="font-semibold text-teal underline">Quyền riêng tư</Link></div></div></section>
-      <footer className="px-4 py-6 text-center text-sm text-muted">Hình minh họa từ vựng: Twemoji (CC-BY 4.0). Nhân vật, hoạt ảnh và bài học do Vườn Tiếng Anh tự tạo.</footer>
+      <footer className="px-4 py-6 text-center text-sm text-muted">Hình minh họa từ vựng: Twemoji (CC-BY 4.0). Nhân vật, hoạt ảnh và bài học do Bé Học Tốt tự tạo.</footer>
     </>
   );
 }

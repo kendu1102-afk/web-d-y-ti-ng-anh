@@ -8,7 +8,7 @@ import "./globals.css";
 import { AppProvider } from "@/lib/client";
 import { Shell } from "@/components/shell";
 
-export const metadata: Metadata = { title: "Vườn Tiếng Anh - Học tiếng Anh từ con số 0", description: "Học tiếng Anh cho người Việt từ Pre-A1 đến C2: bài học có hoạt hình, trò chơi, truyện, luyện phát âm và giáo viên AI." };
+export const metadata: Metadata = { title: "Bé Học Tốt - Học tiếng Anh từ con số 0", description: "Học tiếng Anh cho người Việt từ Pre-A1 đến C2: bài học có hoạt hình, trò chơi, truyện, luyện phát âm và giáo viên AI." };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f766e" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

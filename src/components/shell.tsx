@@ -50,7 +50,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="md:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-surface focus:p-3">{t("Tới nội dung chính", "Skip to content")}</a>
       {learner && <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-line bg-surface p-3 md:flex">
-        <Link href="/hoc" className="mb-3 flex items-center gap-2 px-2 py-1 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}><Pic e="🌱" size={30} />Vườn Tiếng Anh</Link>
+        <Link href="/hoc" className="mb-3 flex items-center gap-2 px-2 py-1 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}><Pic e="🌱" size={30} />Bé Học Tốt</Link>
         <nav aria-label={t("Điều hướng chính", "Main")} className="space-y-0.5">{nav.map((n) => item(n, "flex items-center gap-3 px-3 py-2", kid ? 28 : 21))}</nav>
         <div className="mt-auto space-y-0.5 border-t border-line pt-2">{rest.map((n) => item(n, "flex items-center gap-3 px-3 py-2 text-sm", 20))}<button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-semibold hover:bg-soft"><Pic e="👋" size={20} />{t("Đăng xuất", "Log out")}</button></div>
       </aside>}

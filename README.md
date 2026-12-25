@@ -1,4 +1,4 @@
-# Vườn Tiếng Anh
+# Bé Học Tốt
 
 Website học tiếng Anh cho người Việt, từ số 0, từ 3 tuổi đến người lớn. Next.js 16, TypeScript, Tailwind 4, PostgreSQL.
 
