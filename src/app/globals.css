@@ -63,3 +63,7 @@ button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .5; 
 .pop { animation: pop .28s ease-out; } .rise { animation: rise .35s ease-out both; } .bob { animation: breathe 2.6s ease-in-out infinite; }
 [data-motion="off"] *, [data-motion="off"] { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Nút loa cạnh câu dài không bị co lại */
+button:has(> img[src="/emoji/1f50a.svg"]) { flex-shrink: 0; }
+button > img[src="/emoji/1f50a.svg"] { flex-shrink: 0; max-width: none; }
