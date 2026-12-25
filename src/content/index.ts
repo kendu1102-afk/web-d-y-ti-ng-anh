@@ -5,7 +5,7 @@ import { A2 } from "./lessons-a2";
 import { B1 } from "./lessons-b1";
 import { B2 } from "./lessons-b2";
 import { C1 } from "./lessons-c1";
-import { UPPER } from "./lessons-upper";
+import { C2 } from "./lessons-c2";
 import { GRAMMAR } from "./grammar";
 import { STORIES } from "./stories";
 import { SCENARIOS } from "./scenarios";
@@ -23,7 +23,7 @@ export const ALL_CONTENT: Item[] = [
   ...B1.map((l, i) => base("lesson", l.id, "b1", ["13-17", "18+"], 170 + i, strip(l))),
   ...B2.map((l, i) => base("lesson", l.id, "b2", ["13-17", "18+"], 190 + i, strip(l))),
   ...C1.map((l, i) => base("lesson", l.id, "c1", ["13-17", "18+"], 205 + i, strip(l))),
-  ...Object.entries(UPPER).filter(([lv]) => lv === "c2").map(([lv, l], i) => base("lesson", l.id, lv as Level, ["13-17", "18+"], 220 + i, strip(l))),
+  ...C2.map((l, i) => base("lesson", l.id, "c2", ["18+"], 220 + i, strip(l))),
   ...GRAMMAR.map((g, i) => base("grammar", g.id, g.level, ALL, i, strip(g, "level"))),
   ...STORIES.map((s, i) => base("story", s.id, s.level, s.ages, i, strip(s, "level", "ages"))),
   ...SCENARIOS.map((s, i) => base("scenario", s.id, s.level, s.ages, i, strip(s, "level", "ages"))),

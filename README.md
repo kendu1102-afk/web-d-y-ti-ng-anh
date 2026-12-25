@@ -27,10 +27,10 @@ Mở http://localhost:3000. Bản chạy thật: `npm run build` rồi `npm star
 
 | Phần | Nội dung |
 |---|---|
-| Bài học | 73 bài: Pre-A1 14, A1 10, A2 12, B1 12, B2 12, C1 12, và 1 bài mẫu cho cấp C2 |
+| Bài học | 84 bài: Pre-A1 14, A1 10, A2 12, B1 12, B2 12, C1 12, C2 12 |
 | Trò chơi | 15 trò, có 3 mức khó, lưu kết quả, đưa từ sai vào lịch ôn |
 | Truyện, video | 6 truyện (có truyện rẽ nhánh), 2 video hoạt hình dựng từ nhân vật SVG của website |
-| Kỹ năng | Phát âm (44 âm IPA, cặp âm tối thiểu, trọng âm, nối âm, ngữ điệu, nói đuổi), nghe, thẻ từ vựng, 54 điểm ngữ pháp, đọc, viết |
+| Kỹ năng | Phát âm (44 âm IPA, cặp âm tối thiểu, trọng âm, nối âm, ngữ điệu, nói đuổi), nghe, thẻ từ vựng, 66 điểm ngữ pháp, đọc, viết |
 | Hội thoại | 15 tình huống có kịch bản; thêm AI trả lời tự do nếu cấu hình khóa |
 | Kiểm tra | Đầu vào, theo kỹ năng, cuối cấp (Pre-A1, A1, A2, B1, B2, C1), luyện thi TOEIC, IELTS, TOEFL iBT, CEFR; PBT và CBT để tham khảo thang điểm cũ |
 | Ôn tập | Lặp lại ngắt quãng 1, 3, 7, 16, 35 ngày |
@@ -39,7 +39,7 @@ Mở http://localhost:3000. Bản chạy thật: `npm run build` rồi `npm star
 
 ## Chưa có, hoặc còn giới hạn
 
-- **C2 mới có lộ trình và 1 bài mẫu.** Chưa đủ để học trọn cấp này; trên website có ghi rõ.
+- **Bài A1 đến C2 chưa có giáo viên tiếng Anh duyệt.** Tình huống và số liệu trong bài là ví dụ để học, trừ các bài ghi rõ sự kiện lịch sử.
 - **Không chấm điểm phát âm.** Người học nghe mẫu, ghi âm, tự so sánh. Muốn chấm thật cần dịch vụ chuyên dụng, ví dụ Azure Pronunciation Assessment.
 - **AI chưa được chạy thử với khóa thật.** Luồng gửi và nhận đã thử bằng máy chủ giả lập.
 - **Giọng đọc là giọng của trình duyệt**, chất lượng khác nhau tùy máy. Máy không có giọng tiếng Anh sẽ hiện thông báo và hiện chữ thay thế.

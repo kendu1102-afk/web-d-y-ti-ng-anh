@@ -43,12 +43,12 @@ export const LEVEL_INFO: LevelInfo[] = [
     listening: "Hàm ý, thông tin trong câu phức", speaking: "Phát biểu, trả lời chất vấn, góp ý", reading: "Bài học thuật, hợp đồng, truyện khoảng 170-230 từ", writing: "Đề xuất, giải trình, bài luận 200-280 từ",
     topics: ["Học thuật", "Diễn thuyết", "Chất vấn", "Nghiên cứu", "Ẩn ý", "Lãnh đạo", "Đạo đức", "Văn hóa", "Hợp đồng", "Kể chuyện", "Kết hợp từ", "Đề xuất"], planned: [],
     pass: "Hoàn thành ít nhất 80% bài học và đạt từ 70% bài kiểm tra cuối cấp", hours: "700-800 giờ tích lũy tham khảo" },
-  { code: "c2", name: "C2", title: "Proficiency - Thành thạo", status: "sample",
-    outcomes: ["Hiểu gần như mọi thứ nghe, đọc", "Diễn đạt chính xác sắc thái tinh tế", "Tổng hợp và tranh luận chủ đề phức tạp"],
-    grammar: ["Làm chủ văn phong", "Phép tỉnh lược", "Cấu trúc tu từ"], pronunciation: ["Nhịp điệu, nhấn nhá có chủ đích"],
-    listening: "Mọi loại hình, cả hài hước và châm biếm", speaking: "Tranh luận, đàm phán cấp cao", reading: "Văn học, tài liệu pháp lý", writing: "Bài phân tích, phê bình",
-    topics: ["Triết học", "Chính sách", "Văn học", "Ngôn ngữ"], planned: ["Châm biếm và nói giảm", "Phân tích một bài diễn văn", "Biên tập văn bản", "Tranh luận chính sách"],
-    pass: "Đạt từ 80% bài kiểm tra cuối cấp (mở khi đủ nội dung)", hours: "1000+ giờ tích lũy tham khảo" },
+  { code: "c2", name: "C2", title: "Proficiency - Thành thạo", status: "full",
+    outcomes: ["Hiểu hàm ý, mỉa mai, chơi chữ", "Diễn đạt chính xác sắc thái tinh tế", "Tổng hợp, tranh luận và phê bình chủ đề phức tạp"],
+    grammar: ["Nói giảm bằng phủ định", "Cấu trúc tu từ", "Súc tích", "Nhượng bộ nâng cao", "Giả định trong thành ngữ", "Lời gián tiếp tự do", "Cấu tạo từ", "Sắc thái tình thái", "Mơ hồ cấu trúc", "Điểm nhấn cuối câu", "Động từ dẫn và lập trường", "Chuyển văn phong"], pronunciation: ["Khoảng ngắt có chủ đích", "Nhịp bộ ba", "Trọng âm khi thêm phụ tố", "Trọng âm phân biệt nghĩa"],
+    listening: "Mỉa mai, nói tránh, nghĩa kép", speaking: "Tranh luận, đàm phán, kể chuyện cười", reading: "Tiểu luận, truyện, phê bình khoảng 200-250 từ", writing: "Bài phân tích, tổng hợp, phê bình 250-400 từ",
+    topics: ["Ngữ dụng", "Diễn văn", "Biên tập", "Chính sách", "Triết học", "Văn học", "Ngôn ngữ", "Đàm phán", "Hài hước", "Dịch thuật", "Tổng hợp nguồn", "Phê bình"], planned: [],
+    pass: "Hoàn thành ít nhất 80% bài học và đạt từ 70% bài kiểm tra cuối cấp", hours: "1000+ giờ tích lũy tham khảo" },
 ];
 
 export const REGIONS = [
