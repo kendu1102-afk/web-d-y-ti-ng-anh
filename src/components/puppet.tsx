@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { CLOTHS, RIGS } from "@/content/rigs";
-import { apply, armSkin, bonesAt, deform, headOnly, pose, skin, tailor, type Move, type P, type Rig, type Skin } from "@/lib/puppet";
+import { apply, armSkin, bonesAt, deform, pose, skin, tailor, type Move, type P, type Rig, type Skin } from "@/lib/puppet";
 import type { Slot } from "@/lib/rewards";
 import type { Companion } from "@/lib/types";
 
@@ -30,9 +30,9 @@ const made = new Map<string, Layer>();
 const layer = (key: string, src: string, build: () => Skin): Layer => { let l = made.get(key); if (!l) { const k = build(); l = { ...k, out: new Float32Array(k.rest.length), src }; made.set(key, l); } return l; };
 /** Các lớp vẽ theo thứ tự: thân, tay, quần áo, rồi đầu đè lên cổ áo. */
 function layersOf(who: Companion, cloth?: string): Layer[] {
-  const r = RIGS[who], body = layer(who, `/art/body/${who}.webp`, () => skin(r)), list = [body];
+  const r = RIGS[who], tuck = !!(cloth && CLOTHS[cloth]?.flare && r.skirt), body = layer(who + (tuck ? "-tuck" : ""), `/art/body/${who}.webp`, () => skin(r, tuck)), list = [body];
   if (r.split) list.push(layer(who + "-arms", `/art/body/${who}-arms.webp`, () => armSkin(r)));
-  if (cloth && CLOTHS[cloth]) { list.push(layer(`${who}|${cloth}`, `/art/cloth/${cloth}.webp`, () => tailor(r, CLOTHS[cloth]))); list.push(layer(who + "-head", body.src, () => ({ ...skin(r), idx: headOnly(body) }))); }
+  if (cloth && CLOTHS[cloth]) { list.push(layer(`${who}|${cloth}`, `/art/cloth/${cloth}.webp`, () => tailor(r, CLOTHS[cloth]))); list.push(layer(who + "-head", `/art/body/${who}-head.webp`, () => skin(r))); }
   return list;
 }
 

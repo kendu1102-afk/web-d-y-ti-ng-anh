@@ -8,6 +8,8 @@ export type Rig = {
   eyes: { at: P[]; rx: number; ry: number }; mouth?: { at: P; rx: number; ry: number };
   /** Nửa bề ngang thân ở ngực và nửa bề dày cánh tay, để may quần áo vừa người. */
   body: { half: number; arm: number };
+  /** Váy liền của nhân vật: nửa bề ngang và độ cao gấu váy; váy mới phải trùm kín váy này. */
+  skirt?: { half: number; y: number };
   /** Bề ngang má, tai hay tóc: đoạn thẳng và nửa bề dày, giữ cho mặt không bị tay kéo theo. */
   jaw?: [P, P, number][];
   /** Tay là lớp ảnh riêng <tên>-arms.webp nằm trên thân (dùng cho nhân vật tóc dài). */
@@ -61,6 +63,7 @@ function grip(r: Rig) {
   const far = (x: number, y: number, k: number) => Math.min(...[bones[k], ...(k === 1 ? (r.jaw ?? []) : [])].map(([a, b, rad]) => Math.max(0, dist(x, y, a, b) - rad) + (cut.some(([p, q]) => cross([x, y], foot(x, y, a, b), p, q)) ? S * 0.6 : 0)));
   return (x: number, y: number, skip: number[] = []) => { const near = bones.map((_, k): [number, number] => [k, skip.includes(k) ? 0 : 1 / (far(x, y, k) + S * 0.035) ** 3.2]).sort((a, b) => b[1] - a[1]).slice(0, USE), sum = near.reduce((a, b) => a + b[1], 0); return near.map(([k, q]): [number, number] => [k, q / sum]); };
 }
+const mix = (a: number, b: number, u: number) => a + (b - a) * u, clamp = (u: number) => Math.max(0, Math.min(1, u));
 const ARMS = [2, 3, 4, 5];
 type Grip = [number, number][];
 /** Lưới tam giác phủ một ảnh; place đặt mỗi điểm ảnh lên người nhân vật và cho biết nó bám xương nào. */
@@ -75,16 +78,17 @@ function mesh([W, H]: P, place: (x: number, y: number) => { at: P; hold: Grip })
   return { cols, rows, rest, uv, idx, bone, w };
 }
 /** Lưới của nhân vật; chỉ tính một lần cho mỗi nhân vật. */
-export function skin(r: Rig): Skin { const hold = grip(r); return mesh(r.size, (x, y) => ({ at: [x, y], hold: hold(x, y, r.split ? ARMS : []) })); }
+export function skin(r: Rig, tuck = false): Skin {
+  const hold = grip(r), k = tuck ? r.skirt : undefined;
+  return mesh(r.size, (x, y) => {
+    const h = hold(x, y, r.split ? ARMS : []), arm = h.reduce((q, [b, w]) => q + (ARMS.includes(b) ? w : 0), 0);
+    // tuck: đang mặc váy khác thì váy liền của nhân vật thu gọn vào trong để không lộ ra hai bên.
+    const u = k && arm < 0.4 && y < k.y + 6 ? clamp((y - r.pelvis[1] + 20) / 50) : 0;
+    return { at: [r.pelvis[0] + (x - r.pelvis[0]) * (1 - 0.45 * u), y], hold: h };
+  });
+}
 /** Lưới của lớp tay: mỗi bên chỉ bám xương của tay bên đó. */
 export function armSkin(r: Rig): Skin { const hold = grip(r), rest = [0, 1, 6, 7, 8, 9, ...(r.extra ?? []).map((_, k) => 10 + k)]; return mesh(r.size, (x, y) => ({ at: [x, y], hold: hold(x, y, [...rest, ...(x < r.neck[0] ? [4, 5] : [2, 3])]) })); }
-/** Các tam giác thuộc phần đầu, để vẽ đầu đè lên cổ áo. */
-export function headOnly(s: Skin): Uint16Array {
-  const own = (v: number) => { let q = 0; for (let m = 0; m < USE; m++) if (s.bone[v * USE + m] === 1) q += s.w[v * USE + m]; return q; };
-  const out: number[] = []; for (let i = 0; i < s.idx.length; i += 3) if (own(s.idx[i]) + own(s.idx[i + 1]) + own(s.idx[i + 2]) > 1.8) out.push(s.idx[i], s.idx[i + 1], s.idx[i + 2]);
-  return new Uint16Array(out);
-}
-
 /** Mốc may đo của một bộ quần áo, tính bằng điểm ảnh của public/art/cloth. Ảnh chụp thẳng, hai tay áo dang ngang. */
 export type Cloth = {
   size: P; neck: P;
@@ -94,15 +98,16 @@ export type Cloth = {
   thick: number; half: number; waist: number; hem: number;
   /** Tay áo dài tới đâu (1 là cổ tay); gấu áo tới đâu (0 là hông, 1 là bàn chân). */
   reach: number; drop: number;
+  /** Nửa bề ngang gấu, chỉ khai cho váy và áo dài quá đùi. */
+  flare?: number;
 };
-const mix = (a: number, b: number, u: number) => a + (b - a) * u, clamp = (u: number) => Math.max(0, Math.min(1, u));
 /** May áo vào người: thân áo bám thân, tay áo bám cánh tay và gập cùng khuỷu. */
 export function tailor(r: Rig, c: Cloth): Skin {
-  const hold = grip(r), wide = (r.body.half * 1.12) / c.half, feet = Math.max(r.legs.l[2][1], r.legs.r[2][1]), end = r.pelvis[1] + (feet - r.pelvis[1]) * c.drop, top = r.neck[1] - 2, belt = mix(r.neck[1], r.pelvis[1], 0.78);
+  const hold = grip(r), wide = (r.body.half * 1.12) / c.half, feet = Math.max(r.legs.l[2][1], r.legs.r[2][1]), own = c.flare ? r.skirt : undefined, end = Math.max(r.pelvis[1] + (feet - r.pelvis[1]) * c.drop, own ? own.y + 6 : 0), loose = own ? Math.max(1, (own.half * 1.08) / (c.flare! * wide)) : 1, top = r.neck[1] - 2, belt = mix(r.neck[1], r.pelvis[1], 0.78);
   const extra = (r.extra ?? []).map((_, k) => 10 + k), legs = [6, 7, 8, 9];
   return mesh(c.size, (x, y) => {
     const side = x < c.neck[0] ? "l" : "r", sg = side === "l" ? -1 : 1, out = (x - c.neck[0]) * sg, arm0 = Math.abs(c.arm[0] - c.neck[0]), arm1 = Math.abs(c.cuff[0] - c.neck[0]);
-    const ty = y < c.waist ? mix(top, belt, (y - c.neck[1]) / (c.waist - c.neck[1])) : mix(belt, end, (y - c.waist) / Math.max(1, c.hem - c.waist)), body: P = [mix(r.neck[0], r.pelvis[0], clamp((ty - top) / (r.pelvis[1] - top))) + (x - c.neck[0]) * wide, ty];
+    const ty = y < c.waist ? mix(top, belt, (y - c.neck[1]) / (c.waist - c.neck[1])) : mix(belt, end, (y - c.waist) / Math.max(1, c.hem - c.waist)), body: P = [mix(r.neck[0], r.pelvis[0], clamp((ty - top) / (r.pelvis[1] - top))) + (x - c.neck[0]) * wide * mix(1, loose, Math.sqrt(clamp((y - c.waist) / Math.max(1, c.hem - c.waist)))), ty];
     // u: vị trí dọc tay áo; along: điểm tương ứng trên cánh tay nhân vật.
     const [a, b, h] = r.arms[side], u = (out - arm0) / Math.max(1, arm1 - arm0), L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), L2 = Math.hypot(h[0] - b[0], h[1] - b[1]), d = u * c.reach * (L1 + L2) * 0.92, first = d < L1, [p, q, len, from]: [P, P, number, number] = first ? [a, b, L1, 0] : [b, h, L2, L1];
     const dx = (q[0] - p[0]) / len, dy = (q[1] - p[1]) / len, cy = mix(c.arm[1], c.cuff[1], clamp(u)), off = ((y - cy) / c.thick) * r.body.arm * 1.25, sleeve: P = [p[0] + dx * (d - from) - dy * off * sg, p[1] + dy * (d - from) + dx * off * sg];

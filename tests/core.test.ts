@@ -12,7 +12,7 @@ import { assemble, BLUEPRINTS, giftsFor, HOUSE, OUTFITS, PIECES, SETS } from "@/
 import { COMPANIONS, type Lesson } from "@/lib/types";
 import { MOVING, RIGS } from "@/content/rigs";
 import { ALL_CARDS, DECKS, shuffled } from "@/content/toddler";
-import { bonesAt, deform, pose, skin } from "@/lib/puppet";
+import { bonesAt, deform, pose, skin, tailor, type Cloth } from "@/lib/puppet";
 
 const lessons = ALL_CONTENT.filter((c) => c.kind === "lesson");
 
@@ -51,6 +51,19 @@ describe("nhân vật cử động", () => {
         for (let i = 0; i < a.length; i++) { move = Math.max(move, Math.abs(a[i] - b[i])); expect(Number.isFinite(a[i]) && Math.abs(a[i] - s.rest[i]) < H * 0.6).toBe(true); }
         expect(move, `${w} ${m}`).toBeGreaterThan(H * 0.004);
       }
+    }
+  });
+});
+
+describe("mặc quần áo", () => {
+  const shirt: Cloth = { size: [500, 440], neck: [250, 50], arm: [172, 80], cuff: [20, 80], thick: 32, half: 78, waist: 229, hem: 270, reach: 1, drop: 0.08 };
+  it("áo bám người: cổ áo ở cổ, miệng tay áo ở gần bàn tay, và tay áo đi theo tay", () => {
+    for (const [who, r] of Object.entries(RIGS)) {
+      expect(existsSync(`public/art/body/${who}-head.webp`), who).toBe(true); if (r.split) expect(existsSync(`public/art/body/${who}-arms.webp`), who).toBe(true);
+      const s = tailor(r, shirt), at = (x: number, y: number, a: Float32Array) => { let best = 0, d = 1e9; for (let v = 0; v < s.uv.length / 2; v++) { const q = Math.hypot(s.uv[v * 2] * 500 - x, s.uv[v * 2 + 1] * 440 - y); if (q < d) { d = q; best = v; } } return [a[best * 2], a[best * 2 + 1]]; };
+      const near = (p: number[], q: readonly number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]), H = r.size[1];
+      expect(near(at(250, 50, s.rest), r.neck), who).toBeLessThan(H * 0.04); expect(near(at(20, 80, s.rest), r.arms.l[2]), who).toBeLessThan(H * 0.06); expect(near(at(480, 80, s.rest), r.arms.r[2]), who).toBeLessThan(H * 0.06);
+      const up = pose("cheer", 0.5), out = new Float32Array(s.rest.length); deform(r, s, up, bonesAt(r, up), out, false); expect(at(20, 80, out)[1], who).toBeLessThan(at(250, 229, out)[1] - H * 0.15);
     }
   });
 });
