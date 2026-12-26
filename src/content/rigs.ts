@@ -104,6 +104,7 @@ export const RIGS = { hero, fox, princess, robot, bear, bunny, doll, shero, prin
 
 /** Mốc may đo của từng bộ quần áo trong public/art/cloth. */
 export const CLOTHS: Record<string, Cloth> = {
+  dress: { size: [456, 372], neck: [228, 24], arm: [157, 45], cuff: [111, 53], thick: 30, half: 70, waist: 141, hem: 357, reach: 0.38, drop: 0.62, flare: 149 },
   shirt: { size: [403, 372], neck: [201, 33], arm: [103, 75], cuff: [12, 87], thick: 48, half: 108, waist: 252, hem: 357, reach: 0.42, drop: 0.1 },
 };
 /** Chỉ bật nhân vật cử động khi đủ 12 nhân vật và 10 bộ quần áo. */

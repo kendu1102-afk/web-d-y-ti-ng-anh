@@ -103,20 +103,36 @@ export type Cloth = {
   /** Nửa bề ngang gấu, chỉ khai cho váy và áo dài quá đùi. */
   flare?: number;
 };
-/** May áo vào người: thân áo bám thân, tay áo bám cánh tay và gập cùng khuỷu. */
+/** Nối các mảnh vải thành một lưới, mảnh sau đè lên mảnh trước; bỏ các điểm không dùng. */
+function sew(parts: { s: Skin; keep: (x: number, y: number) => boolean }[], [W, H]: P): Skin {
+  const rest: number[] = [], uv: number[] = [], bone: number[] = [], w: number[] = [], idx: number[] = [];
+  for (const { s, keep } of parts) {
+    const to = new Map<number, number>();
+    for (let t = 0; t < s.idx.length; t += 3) {
+      const tri = [s.idx[t], s.idx[t + 1], s.idx[t + 2]]; if (!tri.every((v) => keep(s.uv[v * 2] * W, s.uv[v * 2 + 1] * H))) continue;
+      for (const v of tri) { let n = to.get(v); if (n === undefined) { n = rest.length / 2; to.set(v, n); rest.push(s.rest[v * 2], s.rest[v * 2 + 1]); uv.push(s.uv[v * 2], s.uv[v * 2 + 1]); for (let m = 0; m < USE; m++) { bone.push(s.bone[v * USE + m]); w.push(s.w[v * USE + m]); } } idx.push(n); }
+    }
+  }
+  return { ...parts[0].s, rest: new Float32Array(rest), uv: new Float32Array(uv), bone: new Uint8Array(bone), w: new Float32Array(w), idx: new Uint16Array(idx) };
+}
+/** May áo vào người: thân áo bám thân; tay áo là mảnh riêng luồn dưới thân áo, bám cánh tay và gập cùng khuỷu. */
 export function tailor(r: Rig, c: Cloth): Skin {
   const hold = grip(r), wide = (r.body.half * 1.12) / c.half, feet = Math.max(r.legs.l[2][1], r.legs.r[2][1]), own = c.flare ? r.skirt : undefined, end = Math.max(r.pelvis[1] + (feet - r.pelvis[1]) * c.drop, own ? own.y + 6 : 0), loose = own ? Math.max(1, (own.half * 1.08) / (c.flare! * wide)) : 1, top = r.neck[1] - 2, belt = mix(r.neck[1], r.pelvis[1], 0.78);
-  const extra = (r.extra ?? []).map((_, k) => 10 + k), legs = [6, 7, 8, 9];
-  return mesh(c.size, (x, y) => {
-    const side = x < c.neck[0] ? "l" : "r", sg = side === "l" ? -1 : 1, out = (x - c.neck[0]) * sg, arm0 = Math.abs(c.arm[0] - c.neck[0]), arm1 = Math.abs(c.cuff[0] - c.neck[0]);
-    const ty = y < c.waist ? mix(top, belt, (y - c.neck[1]) / (c.waist - c.neck[1])) : mix(belt, end, (y - c.waist) / Math.max(1, c.hem - c.waist)), body: P = [mix(r.neck[0], r.pelvis[0], clamp((ty - top) / (r.pelvis[1] - top))) + (x - c.neck[0]) * wide * mix(1, loose, Math.sqrt(clamp((y - c.waist) / Math.max(1, c.hem - c.waist)))), ty];
-    // u: vị trí dọc tay áo; along: điểm tương ứng trên cánh tay nhân vật.
-    const [a, b, h] = r.arms[side], u = (out - arm0) / Math.max(1, arm1 - arm0), L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), L2 = Math.hypot(h[0] - b[0], h[1] - b[1]), d = u * c.reach * (L1 + L2) * 0.92, first = d < L1, [p, q, len, from]: [P, P, number, number] = first ? [a, b, L1, 0] : [b, h, L2, L1];
-    const dx = (q[0] - p[0]) / len, dy = (q[1] - p[1]) / len, cy = mix(c.arm[1], c.cuff[1], clamp(u)), off = ((y - cy) / c.thick) * r.body.arm * 1.25, sleeve: P = [p[0] + dx * (d - from) - dy * off * sg, p[1] + dy * (d - from) + dx * off * sg];
-    const near = Math.abs(y - cy) < c.thick * 1.7 ? clamp((out - arm0 * 0.82) / (arm0 * 0.36)) : 0, k = near * near * (3 - 2 * near), at: P = [mix(body[0], sleeve[0], k), mix(body[1], sleeve[1], k)];
-    const grab = hold(at[0], at[1], [1, ...extra, ...(k > 0.5 ? [0, ...legs] : [2, 3, 4, 5]).filter(() => k > 0.95 || k < 0.05)]);
-    return { at, hold: grab };
+  const extra = (r.extra ?? []).map((_, k) => 10 + k), legs = [6, 7, 8, 9], arm0 = Math.abs(c.arm[0] - c.neck[0]), arm1 = Math.abs(c.cuff[0] - c.neck[0]), out = (x: number) => Math.abs(x - c.neck[0]);
+  const onBody = (x: number, y: number): P => { const ty = y < c.waist ? mix(top, belt, (y - c.neck[1]) / (c.waist - c.neck[1])) : mix(belt, end, (y - c.waist) / Math.max(1, c.hem - c.waist)); return [mix(r.neck[0], r.pelvis[0], clamp((ty - top) / (r.pelvis[1] - top))) + (x - c.neck[0]) * wide * mix(1, loose, Math.sqrt(clamp((y - c.waist) / Math.max(1, c.hem - c.waist)))), ty]; };
+  const onArm = (x: number, y: number): P => {
+    const [a, b, h] = r.arms[x < c.neck[0] ? "l" : "r"], sg = x < c.neck[0] ? -1 : 1, u = (out(x) - arm0) / Math.max(1, arm1 - arm0), L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), L2 = Math.hypot(h[0] - b[0], h[1] - b[1]), d = u * c.reach * (L1 + L2) * 0.92, [p, q, len, from]: [P, P, number, number] = d < L1 ? [a, b, L1, 0] : [b, h, L2, L1];
+    const dx = (q[0] - p[0]) / len, dy = (q[1] - p[1]) / len, off = ((y - mix(c.arm[1], c.cuff[1], clamp(u))) / c.thick) * r.body.arm * 1.25;
+    return [p[0] + dx * (d - from) - dy * off * sg, p[1] + dy * (d - from) + dx * off * sg];
+  };
+  const sleeve = mesh(c.size, (x, y) => { const at = onArm(x, y); return { at, hold: hold(at[0], at[1], [0, 1, ...legs, ...extra, ...(x < c.neck[0] ? [4, 5] : [2, 3])]) }; });
+  // Vai áo xuôi theo cánh tay ở nửa trên, còn nách áo và sườn áo giữ nguyên theo thân.
+  const trunk = mesh(c.size, (x, y) => {
+    const e = clamp((out(x) - arm0 * 0.62) / (arm0 * 0.5)), k = e * e * (3 - 2 * e) * clamp((c.arm[1] + c.thick * 0.25 - y) / (c.thick * 0.9)) * 0.85, b = onBody(x, y), a = onArm(x, y), at: P = [mix(b[0], a[0], k), mix(b[1], a[1], k)];
+    const h = hold(at[0], at[1], [1, ...ARMS, ...extra]); if (k < 0.02) return { at, hold: h };
+    const g = hold(at[0], at[1], [0, 1, ...legs, ...extra]).slice(0, 1).map(([m]): [number, number] => [m, k]); return { at, hold: [...h.slice(0, USE - 1).map(([m, q]): [number, number] => [m, q * (1 - k)]), ...g] };
   });
+  return sew([{ s: sleeve, keep: (x, y) => out(x) >= arm0 * 0.72 && y < mix(c.arm[1], c.cuff[1], clamp((out(x) - arm0) / Math.max(1, arm1 - arm0))) + c.thick * 1.7 && (out(x) > arm0 * 1.05 || y < c.arm[1] + c.thick * (0.8 - ((arm0 * 1.05 - out(x)) / arm0) * 3)) }, { s: trunk, keep: (x, y) => out(x) <= arm0 * 1.04 || y > c.waist - (c.waist - c.arm[1] - c.thick) * 0.6 }], c.size);
 }
 
 /** Ma trận của từng xương ở một tư thế: thân, đầu, tay trái (2), tay phải (2), chân trái (2), chân phải (2), rồi phần thêm. */
