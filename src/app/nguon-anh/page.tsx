@@ -1,10 +1,11 @@
 import { ITEM_PHOTOS, PHOTOS } from "@/content/photos";
+import { TODDLER_PHOTOS } from "@/content/photos-be";
 
 export const metadata = { title: "Nguồn ảnh và giấy phép" };
 const LICENSE: Record<string, string> = { "Unsplash": "https://unsplash.com/license", "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/" };
 const A = "underline";
 export default function Credits() {
-  const list = [...Object.entries(PHOTOS), ...Object.entries(ITEM_PHOTOS).filter(([, p]) => p[0].startsWith("x-")).map(([, p]) => [p[0].slice(2), p] as const)].sort(([a], [b]) => a.localeCompare(b));
+  const list = [...Object.entries(PHOTOS), ...Object.entries(TODDLER_PHOTOS), ...Object.entries(ITEM_PHOTOS).filter(([, p]) => p[0].startsWith("x-")).map(([, p]) => [p[0].slice(2), p] as const)].sort(([a], [b]) => a.localeCompare(b));
   return <main className="mx-auto max-w-4xl space-y-5 px-4 py-8">
     <h1 className="text-3xl font-bold">Nguồn ảnh và giấy phép</h1>
     <p>Nhân vật đồng hành được vẽ bằng AI, không phải người thật. Trang phục, ngôi nhà mơ ước và khung cảnh do Bé Học Tốt tự dựng 3D. Biểu tượng 3D: <a className={A} href="https://github.com/microsoft/fluentui-emoji">Fluent Emoji</a> © Microsoft (MIT). Một số biểu tượng dự phòng: <a className={A} href="https://github.com/jdecked/twemoji">Twemoji</a> (CC BY 4.0).</p>

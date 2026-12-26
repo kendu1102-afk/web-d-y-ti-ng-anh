@@ -46,8 +46,8 @@ export default function Toddler() {
     <Link href={me?.user ? "/hoc" : "/"} className="font-semibold text-teal">← Quay lại</Link>
     <header className="text-center"><h1 className="text-4xl font-extrabold">Bé 2–3 tuổi làm quen tiếng Anh</h1><p className="mt-2 text-lg text-muted">Mỗi lần một hình lớn, máy đọc tên bằng tiếng Anh. Bé chạm vào màn hình để sang hình khác.</p></header>
     <VoiceNotice />
-    <button className="btn btn-main btn-xl w-full !min-h-20 !text-2xl" onClick={() => setDeck(ALL_CARDS)}><Pic e="🌈" size={44} />Tất cả các hình</button>
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{DECKS.map((d) => <li key={d.id}><button className="opt !grid h-full w-full place-items-center gap-1 !text-center text-lg" onClick={() => setDeck(d.cards)}><Pic e={d.e} size={76} /><b>{d.vi}</b></button></li>)}</ul>
+    <button className="btn btn-main btn-xl w-full !min-h-20 !text-2xl" onClick={() => setDeck(ALL_CARDS)}><Pic e="🌈" size={44} />Tất cả {ALL_CARDS.length} hình</button>
+    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{DECKS.map((d) => <li key={d.id}><button className="opt !grid h-full w-full place-items-center gap-1 !text-center text-lg" onClick={() => setDeck(d.cards)}><Pic e={d.e} size={76} /><b>{d.vi}</b><small className="text-muted">{d.cards.length} hình</small></button></li>)}</ul>
     <div className="card space-y-1"><h2 className="text-lg font-bold">Dành cho bố mẹ</h2><p>Ngồi cùng con, đọc theo máy và chỉ vào vật thật quanh nhà. Mỗi lần vài phút là đủ, con chán thì dừng.</p><p>Để thoát khỏi màn hình của bé, giữ nút ✕ ở góc trên trong 1 giây. Nhớ bật âm lượng.</p></div>
   </div>;
 }

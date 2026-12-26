@@ -12,6 +12,7 @@ import { assemble, BLUEPRINTS, giftsFor, HOUSE, OUTFITS, PIECES, SETS } from "@/
 import { COMPANIONS, type Lesson } from "@/lib/types";
 import { MOVING, RIGS } from "@/content/rigs";
 import { ALL_CARDS, DECKS, shuffled } from "@/content/toddler";
+import { TODDLER_PHOTOS } from "@/content/photos-be";
 import { bonesAt, deform, pose, skin, tailor, type Cloth } from "@/lib/puppet";
 
 const lessons = ALL_CONTENT.filter((c) => c.kind === "lesson");
@@ -72,6 +73,12 @@ describe("bé 2-3 tuổi", () => {
   it("mỗi thẻ có đúng một hình và tệp hình có thật", () => {
     for (const c of ALL_CARDS) { expect([c.photo, c.pic, c.color, c.text].filter(Boolean), c.say).toHaveLength(1); if (c.photo) expect(existsSync(`public/photo/${c.photo}.webp`), c.say).toBe(true); if (c.pic) expect(existsSync(`public/emoji/${emojiFile(c.pic)}.webp`), c.say).toBe(true); }
     expect(DECKS.find((d) => d.id === "so")!.cards.map((c) => c.text)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]); expect(DECKS.find((d) => d.id === "chu-cai")!.cards).toHaveLength(26);
+  });
+  it("không trùng từ trong một nhóm, ảnh mới nào cũng ghi nguồn", () => {
+    const credit = new Set(Object.values(TODDLER_PHOTOS).map((p) => p[0]));
+    for (const d of DECKS) expect(new Set(d.cards.map((c) => c.say)).size, d.id).toBe(d.cards.length);
+    for (const c of ALL_CARDS) { expect(c.vi, c.say).toBeTruthy(); if (c.photo?.startsWith("b-")) expect(credit.has(c.photo), c.say).toBe(true); }
+    for (const [w, [, by, url]] of Object.entries(TODDLER_PHOTOS)) expect(by && url.startsWith("https://"), w).toBeTruthy();
   });
   it("xáo đủ bộ, không lặp hai hình liền nhau", () => {
     for (let k = 0; k < 200; k++) { const last = ALL_CARDS[k % ALL_CARDS.length], a = shuffled(ALL_CARDS, last); expect(new Set(a).size).toBe(ALL_CARDS.length); expect(a[0]).not.toBe(last); }
