@@ -104,6 +104,7 @@ export const RIGS = { hero, fox, princess, robot, bear, bunny, doll, shero, prin
 
 /** Mốc may đo của từng bộ quần áo trong public/art/cloth. */
 export const CLOTHS: Record<string, Cloth> = {
+  kimono: { size: [455, 372], neck: [226, 22], arm: [163, 49], cuff: [13, 61], thick: 32, half: 63, waist: 135, hem: 354, reach: 0.93, drop: 0.7, flare: 90 },
   jersey: { size: [392, 372], neck: [196, 24], arm: [99, 75], cuff: [17, 84], thick: 48, half: 108, waist: 252, hem: 357, reach: 0.45, drop: 0.12 },
   dress: { size: [456, 372], neck: [228, 24], arm: [157, 45], cuff: [111, 53], thick: 30, half: 70, waist: 141, hem: 357, reach: 0.38, drop: 0.62, flare: 149 },
   shirt: { size: [403, 372], neck: [201, 33], arm: [103, 75], cuff: [12, 87], thick: 48, half: 108, waist: 252, hem: 357, reach: 0.42, drop: 0.1 },

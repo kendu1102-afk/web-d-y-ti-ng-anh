@@ -121,7 +121,7 @@ export function tailor(r: Rig, c: Cloth): Skin {
   const extra = (r.extra ?? []).map((_, k) => 10 + k), legs = [6, 7, 8, 9], arm0 = Math.abs(c.arm[0] - c.neck[0]), arm1 = Math.abs(c.cuff[0] - c.neck[0]), out = (x: number) => Math.abs(x - c.neck[0]);
   const onBody = (x: number, y: number): P => { const ty = y < c.waist ? mix(top, belt, (y - c.neck[1]) / (c.waist - c.neck[1])) : mix(belt, end, (y - c.waist) / Math.max(1, c.hem - c.waist)); return [mix(r.neck[0], r.pelvis[0], clamp((ty - top) / (r.pelvis[1] - top))) + (x - c.neck[0]) * wide * mix(1, loose, Math.sqrt(clamp((y - c.waist) / Math.max(1, c.hem - c.waist)))), ty]; };
   const onArm = (x: number, y: number): P => {
-    const [a, b, h] = r.arms[x < c.neck[0] ? "l" : "r"], sg = x < c.neck[0] ? -1 : 1, u = (out(x) - arm0) / Math.max(1, arm1 - arm0), L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), L2 = Math.hypot(h[0] - b[0], h[1] - b[1]), d = u * c.reach * (L1 + L2) * 0.92, [p, q, len, from]: [P, P, number, number] = d < L1 ? [a, b, L1, 0] : [b, h, L2, L1];
+    const [a, b, h] = r.arms[x < c.neck[0] ? "l" : "r"], sg = x < c.neck[0] ? -1 : 1, u = (out(x) - arm0) / Math.max(1, arm1 - arm0), L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), L2 = Math.hypot(h[0] - b[0], h[1] - b[1]), far = c.reach * (L1 + L2) * 0.92, d = u >= 0 ? u * far : -Math.max(-u * far, ((arm0 - out(x)) / (arm0 * 0.28)) * (Math.abs(a[0] - onBody(c.neck[0] + sg * arm0 * 0.72, c.arm[1])[0]) + 4)), [p, q, len, from]: [P, P, number, number] = d < L1 ? [a, b, L1, 0] : [b, h, L2, L1];
     const dx = (q[0] - p[0]) / len, dy = (q[1] - p[1]) / len, off = ((y - mix(c.arm[1], c.cuff[1], clamp(u))) / c.thick) * r.body.arm * 1.25;
     return [p[0] + dx * (d - from) - dy * off * sg, p[1] + dy * (d - from) + dx * off * sg];
   };
@@ -132,7 +132,7 @@ export function tailor(r: Rig, c: Cloth): Skin {
     const h = hold(at[0], at[1], [1, ...ARMS, ...extra]); if (k < 0.02) return { at, hold: h };
     const g = hold(at[0], at[1], [0, 1, ...legs, ...extra]).slice(0, 1).map(([m]): [number, number] => [m, k]); return { at, hold: [...h.slice(0, USE - 1).map(([m, q]): [number, number] => [m, q * (1 - k)]), ...g] };
   });
-  return sew([{ s: sleeve, keep: (x, y) => out(x) >= arm0 * 0.72 && y < mix(c.arm[1], c.cuff[1], clamp((out(x) - arm0) / Math.max(1, arm1 - arm0))) + c.thick * 1.7 && (out(x) > arm0 * 1.05 || y < c.arm[1] + c.thick * (0.8 - ((arm0 * 1.05 - out(x)) / arm0) * 3)) }, { s: trunk, keep: (x, y) => out(x) <= arm0 * 1.04 || y > c.waist - (c.waist - c.arm[1] - c.thick) * 0.6 }], c.size);
+  return sew([{ s: sleeve, keep: (x, y) => out(x) >= arm0 * 0.72 && y < mix(c.arm[1], c.cuff[1], clamp((out(x) - arm0) / Math.max(1, arm1 - arm0))) + c.thick * (1.1 + 1.1 * clamp((out(x) - arm0) / Math.max(1, arm1 - arm0))) && (out(x) > arm0 * 1.05 || y < c.arm[1] + c.thick * (0.98 - ((arm0 * 1.05 - out(x)) / arm0) * 0.8)) }, { s: trunk, keep: (x, y) => out(x) <= arm0 * 1.04 || (out(x) < 1.25 * Math.max(c.half, c.flare ?? 0) && y > c.waist - (c.waist - c.arm[1] - c.thick) * 0.6) }], c.size);
 }
 
 /** Ma trận của từng xương ở một tư thế: thân, đầu, tay trái (2), tay phải (2), chân trái (2), chân phải (2), rồi phần thêm. */
