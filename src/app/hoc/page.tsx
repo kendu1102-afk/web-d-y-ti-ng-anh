@@ -6,7 +6,7 @@ import { badges, dueWords, estimateWeeks, GOALS, nextLesson, remembered, skillSt
 import { LEVEL_INFO } from "@/content/levels";
 import { Buddy, Pic, Scene, WordArt } from "@/components/art";
 import { WeekChart } from "@/components/charts";
-import { Coins } from "@/components/rewards";
+import { Coins, HouseCard } from "@/components/rewards";
 import { Bar, Loading, VoiceNotice } from "@/components/ui";
 
 const QUICK: Record<string, [string, string, string]> = { play: ["/tro-choi", "🎲", "Chơi một ván"], story: ["/truyen", "📚", "Nghe một truyện"], talk: ["/giao-vien", "💬", "Luyện hội thoại"], structured: ["/lo-trinh", "🪜", "Xem lộ trình"] };
@@ -34,6 +34,7 @@ export default function Dashboard() {
         {next && <p className="mt-3 flex items-center justify-center gap-2 text-lg"><WordArt w={next.data.words[0]} size={52} quiet /><span>{t("Bài mới", "New lesson")}: <b>{t(next.data.titleVi, next.data.title)}</b> · {next.data.minutes} {t("phút", "min")}</span></p>}</div>
       <div className="grid grid-cols-3 gap-3"><Link href="/tro-choi" className="opt !grid place-items-center !text-center"><Pic e="🎲" size={64} />{t("Trò chơi", "Games")}</Link><Link href="/truyen" className="opt !grid place-items-center !text-center"><Pic e="📚" size={64} />{t("Truyện", "Stories")}</Link><Link href="/ban-do" className="opt !grid place-items-center !text-center"><Pic e="🗺️" size={64} />{t("Bản đồ", "Map")}</Link></div>
       <div className="grid grid-cols-2 gap-3"><Link href="/cua-hang" className="opt flex items-center justify-center gap-3 text-lg"><Pic e="🛍️" size={48} /><span>{t("Cửa hàng", "Shop")}<span className="block"><Coins n={data.coins} /></span></span></Link><Link href="/xep-hang" className="opt flex items-center justify-center gap-3 text-lg"><Pic e="🏆" size={48} />{t("Xếp hạng", "Ranking")}</Link></div>
+      <HouseCard />
       <VoiceNotice />
       {!young && due.length > 0 && <Link href="/tu-vung" className="card flex items-center gap-3 font-semibold"><Pic e="🗂️" size={36} />{t(`Có ${due.length} từ muốn gặp lại con`, `${due.length} words to review`)}</Link>}
       <section className="card"><div className="flex flex-wrap items-center gap-5 text-lg font-bold"><span className="flex items-center gap-2"><Pic e="⭐" size={32} />{stars} {t("sao", "stars")}</span><span className="flex items-center gap-2"><Pic e="🎒" size={32} />{data.reviews.length} {t("từ đã gặp", "words met")}</span>{!young && <span className="flex items-center gap-2"><Pic e="⏱️" size={32} />{minutes}/{s.minutes} {t("phút hôm nay", "min today")}</span>}</div>

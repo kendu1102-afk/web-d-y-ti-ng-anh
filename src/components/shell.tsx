@@ -9,6 +9,7 @@ import { Loading, Note } from "./ui";
 export const NAV: { href: string; e: string; vi: string; en: string; young?: boolean; main?: boolean; kid?: boolean }[] = [
   { href: "/hoc", e: "🏠", vi: "Trang của tôi", en: "Home", young: true, main: true }, { href: "/ban-do", e: "🗺️", vi: "Bản đồ", en: "Map", young: true, main: true },
   { href: "/tro-choi", e: "🎲", vi: "Trò chơi", en: "Games", young: true, main: true }, { href: "/truyen", e: "📚", vi: "Truyện & video", en: "Stories", young: true, main: true },
+  { href: "/ngoi-nha", e: "🏡", vi: "Ngôi nhà mơ ước", en: "Dream house", young: true, kid: true },
   { href: "/cua-hang", e: "🛍️", vi: "Cửa hàng", en: "Shop", young: true, kid: true }, { href: "/xep-hang", e: "🏆", vi: "Xếp hạng", en: "Ranking", young: true, kid: true },
   { href: "/lo-trinh", e: "🪜", vi: "Lộ trình", en: "Roadmap" }, { href: "/giao-vien", e: "💬", vi: "Trò chuyện", en: "Conversation" }, { href: "/phat-am", e: "👄", vi: "Phát âm", en: "Pronunciation" },
   { href: "/luyen-nghe", e: "🎧", vi: "Luyện nghe", en: "Listening" }, { href: "/tu-vung", e: "🗂️", vi: "Từ vựng", en: "Flashcards" }, { href: "/ngu-phap", e: "🧩", vi: "Ngữ pháp", en: "Grammar" },
