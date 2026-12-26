@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
+import { byTopic } from "@/content/topics";
+import { useMemo, useState } from "react";
 import { useApp } from "@/lib/client";
 import { badges, dueWords, estimateWeeks, GOALS, nextLesson, remembered, skillStats, SKILL_LABEL } from "@/lib/learn";
 import { LEVEL_INFO } from "@/content/levels";
@@ -60,7 +61,12 @@ export default function Dashboard() {
     </div>
   );
 }
+/** Từ đã học, chia theo chủ đề và thu gọn. Mỗi lần chỉ mở một nhóm. */
 function Collection() {
-  const { data, words, say } = useApp();
-  return <div className="flex flex-wrap gap-2">{data!.reviews.map((r) => words.get(r.word)).filter((w) => !!w).map((w) => <button key={w.en} className="opt !grid !min-h-0 place-items-center !p-2 text-sm" onClick={() => say(w.en)} aria-label={`Nghe ${w.en}`}>{w.anim || w.num ? <Pic e={w.emoji} size={44} /> : <WordArt w={w} size={48} quiet />}{w.en}</button>)}</div>;
+  const { data, words, say, items, t } = useApp(); const [open, setOpen] = useState("");
+  const lessonOf = useMemo(() => { const m = new Map<string, string>(); for (const l of items("lesson")) for (const w of l.data.words) if (!m.has(w.en)) m.set(w.en, l.id); return m; }, [items]);
+  const groups = byTopic(data!.reviews.map((r) => words.get(r.word)).filter((w) => !!w), lessonOf);
+  return <><p className="text-muted">{t(`${groups.reduce((n, g) => n + g.words.length, 0)} hình. Chạm vào một nhóm để xem.`, "Tap a group to open it.")}</p><ul className="grid gap-2 sm:grid-cols-2">{groups.map((g) => { const on = open === g.id; return <li key={g.id} className={on ? "sm:col-span-2" : ""}>
+    <button className="opt flex w-full items-center gap-3 !py-2" aria-expanded={on} aria-controls={`nhom-${g.id}`} onClick={() => setOpen(on ? "" : g.id)}><Pic e={g.e} size={40} /><b className="flex-1">{g.name}</b><span className="text-sm font-normal text-muted">{g.words.length} {t("hình", "pictures")}</span><span aria-hidden className="text-xl transition-transform" style={{ transform: on ? "rotate(180deg)" : undefined }}>⌄</span></button>
+    {on && <div id={`nhom-${g.id}`} className="grid grid-cols-3 gap-2 pt-3 sm:grid-cols-5 md:grid-cols-6">{g.words.map((w) => <button key={w.en} className="opt !grid !min-h-0 place-items-center !p-2 text-center text-sm [overflow-wrap:anywhere]" onClick={() => say(w.en)} aria-label={`Nghe ${w.en}`}>{w.anim || w.num ? <Pic e={w.emoji} size={56} /> : <WordArt w={w} size={64} quiet />}{w.en}</button>)}</div>}</li>; })}</ul></>;
 }

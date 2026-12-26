@@ -26,7 +26,7 @@ export default function Home() {
           <h1 className="text-4xl font-extrabold md:text-6xl">Bấm vào các bạn nhỏ. Nghe các bạn chào bằng tiếng Anh!</h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-muted">Bắt đầu từ con số 0, hướng dẫn bằng tiếng Việt. Bài ngắn, có hoạt hình, trò chơi và truyện cho bé; có lộ trình giao tiếp và luyện thi cho người lớn.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3"><button disabled={busy} onClick={go} className="btn btn-main btn-xl">{me?.user ? "Tiếp tục học" : "Học thử ngay"}</button><Link href="/dang-nhap?moi=1" className="btn btn-soft btn-xl">Tạo tài khoản gia đình</Link></div>
-          <Link href="/be-2-3-tuoi" className="opt mx-auto mt-6 flex max-w-xl items-center gap-4 text-left"><Pic e="🐣" size={64} /><span><b className="block text-xl">Bé 2–3 tuổi: chạm và nghe</b><span className="font-normal text-muted">Một hình lớn mỗi lần, đọc bằng tiếng Anh. Không cần tài khoản.</span></span></Link>
+          <Link href="/be-2-3-tuoi" className="opt mx-auto mt-6 flex max-w-xl items-center gap-4 text-left"><Pic e="🐣" size={64} /><span><b className="block text-xl">Bé 2–3 tuổi: chạm và nghe</b><span className="font-normal text-muted">Một hình lớn mỗi lần, đọc bằng tiếng Anh, tiếng Việt hoặc cả hai. Không cần tài khoản.</span></span></Link>
           {err && <div className="mt-3"><Note kind="error">{err}</Note></div>}
         </div>
       </section>

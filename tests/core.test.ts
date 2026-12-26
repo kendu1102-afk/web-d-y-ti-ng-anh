@@ -11,7 +11,9 @@ import { emojiFile } from "@/lib/emoji";
 import { assemble, BLUEPRINTS, giftsFor, HOUSE, OUTFITS, PIECES, SETS } from "@/lib/rewards";
 import { COMPANIONS, type Lesson } from "@/lib/types";
 import { CLOTHS, RIGS } from "@/content/rigs";
-import { ALL_CARDS, DECKS, shuffled } from "@/content/toddler";
+import { ALL_CARDS, DECKS, decksFor, shuffled, spoken } from "@/content/toddler";
+import VOICE from "@/content/vi-voice.json";
+import { byTopic, LESSON_TOPIC, TOPICS } from "@/content/topics";
 import { TODDLER_PHOTOS } from "@/content/photos-be";
 import { bonesAt, deform, pose, skin, tailor, type Cloth } from "@/lib/puppet";
 
@@ -69,7 +71,20 @@ describe("mặc quần áo", () => {
   });
 });
 
+describe("bộ sưu tập hình ảnh", () => {
+  it("bài học nào cũng thuộc một nhóm, từ nào cũng vào đúng một nhóm", () => {
+    const of = new Map<string, string>(); for (const l of lessons) { expect(LESSON_TOPIC.has(l.id) || l.id.startsWith("alphabet-"), l.id).toBe(true); for (const w of (l.data as Lesson).words) if (!of.has(w.en)) of.set(w.en, l.id); }
+    const all = [...of.keys()].map((en) => ({ en })), g = byTopic(all, of); expect(g.find((x) => x.id === "khac")?.words ?? []).toEqual([]); expect(g.flatMap((x) => x.words).length).toBe(all.length); expect(g.length).toBe(TOPICS.length);
+    for (const t of TOPICS) { for (const w of t.words.split(",").filter(Boolean)) expect(of.has(w), w).toBe(true); expect(existsSync(`public/emoji/${emojiFile(t.e)}.webp`), t.id).toBe(true); }
+  });
+});
+
 describe("bé 2-3 tuổi", () => {
+  it("đọc được tiếng Anh, tiếng Việt hoặc cả hai, thẻ nào cũng có tiếng Việt thu sẵn", () => {
+    for (const c of decksFor("vi").flatMap((d) => d.cards)) { const n = VOICE.indexOf(c.vi); expect(n, c.vi).toBeGreaterThanOrEqual(0); expect(existsSync(`public/vi/${n}.mp3`), c.vi).toBe(true); expect(spoken(c, "vi"), c.vi).toEqual(["vi"]); }
+    const cat = ALL_CARDS[0]; expect(spoken(cat, "both")).toEqual(["en", "vi"]); expect(spoken(cat, "en")).toEqual(["en"]);
+    expect(decksFor("vi").some((d) => d.id === "chu-cai")).toBe(false); expect(decksFor("en").some((d) => d.id === "chu-cai-viet")).toBe(false); expect(DECKS.find((d) => d.id === "chu-cai-viet")!.cards).toHaveLength(29);
+  });
   it("mỗi thẻ có đúng một hình và tệp hình có thật", () => {
     for (const c of ALL_CARDS) { expect([c.photo, c.pic, c.color, c.text].filter(Boolean), c.say).toHaveLength(1); if (c.photo) expect(existsSync(`public/photo/${c.photo}.webp`), c.say).toBe(true); if (c.pic) expect(existsSync(`public/emoji/${emojiFile(c.pic)}.webp`), c.say).toBe(true); }
     expect(DECKS.find((d) => d.id === "so")!.cards.map((c) => c.text)).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]); expect(DECKS.find((d) => d.id === "chu-cai")!.cards).toHaveLength(26);
