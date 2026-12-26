@@ -30,6 +30,7 @@ Mở http://localhost:3000. Bản chạy thật: `npm run build` rồi `npm star
 | Bài học | 84 bài: Pre-A1 14, A1 10, A2 12, B1 12, B2 12, C1 12, C2 12 |
 | Trò chơi | 15 trò, có 3 mức khó, lưu kết quả, đưa từ sai vào lịch ôn |
 | Truyện, video | 6 truyện (có truyện rẽ nhánh), 2 video hoạt hình dựng từ nhân vật 3D của website |
+| Nhân vật đồng hành | 12 nhân vật 3D tự dựng: 3 bạn thú, robot, búp bê, công chúa, hai siêu nhân, hoàng tử, nàng tiên, phi hành gia, bé áo dài. Đổi bất cứ lúc nào ở `/nhan-vat`; mặc được mọi trang phục |
 | Phần thưởng | Xu, trang phục cho nhân vật, mảnh ghép trên bản đồ, 7 bộ sưu tập, ngôi nhà mơ ước, xếp hạng tuần. Danh mục và mức thưởng ở `src/lib/rewards.ts` |
 | Kỹ năng | Phát âm (44 âm IPA, cặp âm tối thiểu, trọng âm, nối âm, ngữ điệu, nói đuổi), nghe, thẻ từ vựng, 66 điểm ngữ pháp, đọc, viết |
 | Hội thoại | 15 tình huống có kịch bản; thêm AI trả lời tự do nếu cấu hình khóa |

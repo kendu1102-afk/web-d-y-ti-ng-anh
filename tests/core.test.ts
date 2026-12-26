@@ -9,7 +9,7 @@ import { hashSecret, verifySecret } from "@/lib/password";
 import { ITEM_PHOTOS, PHOTOS } from "@/content/photos";
 import { emojiFile } from "@/lib/emoji";
 import { assemble, BLUEPRINTS, giftsFor, HOUSE, OUTFITS, PIECES, SETS } from "@/lib/rewards";
-import type { Lesson } from "@/lib/types";
+import { COMPANIONS, type Lesson } from "@/lib/types";
 
 const lessons = ALL_CONTENT.filter((c) => c.kind === "lesson");
 
@@ -30,6 +30,8 @@ describe("hình minh họa", () => {
     const art = (p: string) => expect(existsSync(`public/art/${p}.webp`), p).toBe(true);
     for (const o of OUTFITS) { const n = o.id.slice(2); if (o.slot === "body") { art(`buddy/body-${n}-d`); art(`buddy/body-${n}-u`); } else if (o.slot !== "hat") art(`buddy/${o.slot}-${n}`); }
     for (const w of ["fox", "bunny", "bear", "robot"]) { art(`buddy/t-${w}-d`); art(`buddy/t-${w}-u`); for (const m of ["happy", "cheer", "thinking", "talking"]) art(`buddy/h-${w}-${m}`); }
+    for (const w of COMPANIONS.slice(4)) { art(`buddy/t-${w}-d`); art(`buddy/t-${w}-u`); for (const m of ["happy", "cheer", "thinking", "talking"]) art(`buddy/h-${w}-${m}`); }
+    for (const n of ["t-kid-d", "t-kid-u", "l-doll", "l-princess", "l-shero", "l-aodai", "d-hero", "d-shero", "d-prince", "d-fairy", "o-doll", "o-princess", "o-prince", "o-fairy", "o-astro", "o-aodai"]) art(`buddy/${n}`);
     for (const h of HOUSE) { art(`house/${h.id.slice(2)}`); art(`house/i-${h.id.slice(2)}`); }
     art("map");
     for (const s of ["forest", "river", "farm", "city", "home", "market", "station", "school", "airport", "sky"]) art(`scene/${s}`);

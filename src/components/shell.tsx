@@ -40,7 +40,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const nav = NAV.filter((n) => (!young || n.young) && (kid || !n.kid));
   const main = nav.filter((n) => (kid ? n.main : ADULT_MAIN.includes(n.href)));
-  const rest: { href: string; e: string; vi: string; en: string }[] = [...(me.learners.length > 1 ? [{ href: "/ho-so", e: "👥", vi: "Đổi hồ sơ", en: "Switch profile" }] : []), { href: "/phu-huynh", e: "👨‍👩‍👧", vi: "Phụ huynh", en: "Parents" }, { href: "/cai-dat", e: "⚙️", vi: "Cài đặt", en: "Settings" }, ...(me.user.role === "admin" ? [{ href: "/quan-tri", e: "🛠️", vi: "Quản trị", en: "Admin" }] : [])];
+  const rest: { href: string; e: string; vi: string; en: string }[] = [...(me.learners.length > 1 ? [{ href: "/ho-so", e: "👥", vi: "Đổi hồ sơ", en: "Switch profile" }] : []), { href: "/phu-huynh", e: "👨‍👩‍👧", vi: "Phụ huynh", en: "Parents" }, { href: "/nhan-vat", e: "🦸", vi: "Nhân vật", en: "Companion" }, { href: "/cai-dat", e: "⚙️", vi: "Cài đặt", en: "Settings" }, ...(me.user.role === "admin" ? [{ href: "/quan-tri", e: "🛠️", vi: "Quản trị", en: "Admin" }] : [])];
   const limit = settings.dailyLimit * 60;
   const overLimit = limit > 0 && todaySeconds >= limit && !me.user.parent_unlocked && !NO_LEARNER.includes(path) && !["/hoc", "/cai-dat", "/tien-bo"].includes(path);
   const item = (n: { href: string; e: string; vi: string; en: string }, cls: string, size: number) => (

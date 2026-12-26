@@ -42,9 +42,12 @@ export type ContentData = { lesson: Lesson; story: Story; video: Video; grammar:
 export type Kind = keyof ContentData;
 export type Item<K extends Kind = Kind> = { id: string; kind: K; level: Level; ages: Age[]; position: number; status: "draft" | "published"; data: ContentData[K] };
 
+/** Nhân vật đồng hành: bốn bạn thú và robot, tám bạn búp bê. */
+export const COMPANIONS = ["fox", "bunny", "robot", "bear", "doll", "princess", "hero", "shero", "prince", "fairy", "astro", "aodai"] as const;
+export type Companion = (typeof COMPANIONS)[number];
 export type LearnerSettings = {
   goal: string; interests: string[]; minutes: number; accent: "en-US" | "en-GB"; viRatio: "high" | "medium" | "low";
-  style: string; companion: "fox" | "bunny" | "robot" | "bear"; hat: string; theme: "kid" | "adult"; dark: boolean;
+  style: string; companion: Companion; hat: string; theme: "kid" | "adult"; dark: boolean;
   sound: boolean; motion: boolean; subtitles: boolean; rate: number; uiLang: "vi" | "en";
   mic: boolean; recording: boolean; ai: boolean; saveHistory: boolean; dailyLimit: number; mode: "map" | "list";
   wear: Wear; ranking: boolean;

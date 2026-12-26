@@ -7,6 +7,8 @@ import { LEVEL_INFO } from "@/content/levels";
 import { BUDDIES, Buddy, Photo, Pic, Scene, WordArt } from "@/components/art";
 import { Note, Speak } from "@/components/ui";
 
+const HELLO = (["princess", "fox", "hero", "doll"] as const).map((id) => BUDDIES.find((b) => b.id === id)!);
+
 export default function Home() {
   const { me, refresh, say, words } = useApp();
   const router = useRouter();
@@ -17,11 +19,11 @@ export default function Home() {
     <>
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 md:px-8"><span className="flex items-center gap-2 text-xl font-bold" style={{ fontFamily: "var(--font-display)" }}><Pic e="🌱" size={32} />Bé Học Tốt</span><Link href={me?.user ? "/hoc" : "/dang-nhap"} className="btn btn-soft">{me?.user ? "Vào học" : "Đăng nhập"}</Link></header>
       <section className="mx-auto max-w-6xl px-4 md:px-8">
-        <Scene name="forest" label="Khu rừng với bốn nhân vật. Bấm vào nhân vật để nghe lời chào.">
-          {BUDDIES.map((b) => <button key={b.id} className="w-[21%] max-w-44" aria-label={`Nghe ${b.vi} chào`} onClick={() => { setHi(b.id); say(b.line, { onEnd: () => setHi(null) }); }}><Buddy who={b.id} mood={hi === b.id ? "talking" : "happy"} size="100%" /></button>)}
+        <Scene name="forest" label="Khu rừng với cáo, công chúa, siêu nhân và búp bê. Bấm vào nhân vật để nghe lời chào.">
+          {HELLO.map((b) => <button key={b.id} className="w-[21%] max-w-44" aria-label={`Nghe ${b.vi} chào`} onClick={() => { setHi(b.id); say(b.line, { onEnd: () => setHi(null) }); }}><Buddy who={b.id} mood={hi === b.id ? "talking" : "happy"} size="100%" /></button>)}
         </Scene>
         <div className="mx-auto max-w-3xl py-8 text-center">
-          <h1 className="text-4xl font-extrabold md:text-6xl">Bấm vào các bạn thú. Nghe họ chào bằng tiếng Anh!</h1>
+          <h1 className="text-4xl font-extrabold md:text-6xl">Bấm vào các bạn nhỏ. Nghe các bạn chào bằng tiếng Anh!</h1>
           <p className="mx-auto mt-4 max-w-xl text-lg text-muted">Bắt đầu từ con số 0, hướng dẫn bằng tiếng Việt. Bài ngắn, có hoạt hình, trò chơi và truyện cho bé; có lộ trình giao tiếp và luyện thi cho người lớn.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3"><button disabled={busy} onClick={go} className="btn btn-main btn-xl">{me?.user ? "Tiếp tục học" : "Học thử ngay"}</button><Link href="/dang-nhap?moi=1" className="btn btn-soft btn-xl">Tạo tài khoản gia đình</Link></div>
           {err && <div className="mt-3"><Note kind="error">{err}</Note></div>}
