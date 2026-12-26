@@ -8,6 +8,7 @@ import { nextReview, starsFor } from "@/lib/srs";
 import { hashSecret, verifySecret } from "@/lib/password";
 import { ITEM_PHOTOS, PHOTOS } from "@/content/photos";
 import { emojiFile } from "@/lib/emoji";
+import { GEAR } from "@/content/gear";
 import { assemble, BLUEPRINTS, giftsFor, HOUSE, OUTFITS, PIECES, SETS } from "@/lib/rewards";
 import { COMPANIONS, type Lesson } from "@/lib/types";
 import { CLOTHS, RIGS } from "@/content/rigs";
@@ -34,9 +35,9 @@ describe("hình minh họa", () => {
   });
   it("mọi trang phục, phần nhà và khung cảnh đều có lớp hình", () => {
     const art = (p: string) => expect(existsSync(`public/art/${p}.webp`), p).toBe(true);
-    for (const o of OUTFITS) if (o.slot !== "hat") art(`item/${o.slot}-${o.id.slice(2)}`);
+    for (const o of OUTFITS) if (o.slot !== "hat" || o.of) art(`item/${o.slot}-${o.id.slice(2)}`);
     for (const h of ["tophat", "cap", "straw", "grad", "crown", "helmet", "ribbon", "flower", "racer"]) art(`item/hat-${h}`);
-    for (const o of OUTFITS) if (o.slot === "body") { art(`cloth/${o.id.slice(2)}`); expect(CLOTHS[o.id.slice(2)], o.id).toBeTruthy(); }
+    for (const o of OUTFITS) if (o.of && GEAR[o.id.slice(2)]) art(`gear/${o.id.slice(2)}`); else if (["body", "legs", "feet"].includes(o.slot)) { art(`cloth/${o.id.slice(2)}`); expect(CLOTHS[o.id.slice(2)], o.id).toBeTruthy(); }
     for (const w of COMPANIONS) { art(`body/${w}`); expect(RIGS[w].eyes.at, w).toHaveLength(2); }
     for (const h of HOUSE) { art(`house/${h.id.slice(2)}`); art(`house/i-${h.id.slice(2)}`); }
     art("map");

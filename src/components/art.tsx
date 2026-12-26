@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ITEM_PHOTOS, PHOTOS } from "@/content/photos";
 import { Puppet } from "./puppet";
 import { emojiFile } from "@/lib/emoji";
-import { OUTFIT, type Slot, type Wear } from "@/lib/rewards";
+import { OUTFIT, SLOTS, type Slot, type Wear } from "@/lib/rewards";
 import type { Companion, Word } from "@/lib/types";
 
 export type BuddyId = Companion;
@@ -33,14 +33,14 @@ export function ItemArt({ e, size = 60, className = "" }: { e: string; size?: nu
 
 const HATS: Record<string, string> = { "🎩": "tophat", "🧢": "cap", "👒": "straw", "🎓": "grad", "👑": "crown", "🪖": "helmet", "🎀": "ribbon", "🌺": "flower", "⛑️": "racer" };
 /** Hình riêng của một món trang phục (public/art/item). */
-const gear = (slot: string, v: string) => (slot === "hat" ? HATS[v] && `hat-${HATS[v]}` : OUTFIT.has(v) && `${slot}-${v.slice(2)}`) || "";
+const gear = (slot: string, v: string) => (slot === "hat" && HATS[v] ? `hat-${HATS[v]}` : OUTFIT.get(v)?.slot === slot && `${slot}-${v.slice(2)}`) || "";
 export function Gear({ slot, v, size = "100%", className = "" }: { slot: Slot; v: string; size?: number | string; className?: string }) {
-  const f = gear(slot, v); return f ? <img src={`/art/item/${f}.webp`} alt="" draggable={false} className={`object-contain ${className}`} style={{ width: size, height: size }} /> : null;
+  const f = gear(slot, v); return f ? <img src={`/art/item/${f}${f.includes("nonla") ? "-full" : ""}.webp`} alt="" draggable={false} className={`object-contain ${className}`} style={{ width: size, height: size }} /> : null;
 }
 
 /** Nhân vật đồng hành toàn thân, cử động theo tâm trạng và mặc đồ bé đã chọn. */
 export function Buddy({ who = "fox", mood = "happy", size = 140, hat, wear, label, className = "" }: { who?: BuddyId; mood?: Mood; size?: number | string; hat?: string; wear?: Wear; label?: string; className?: string }) {
-  const worn = (["back", "body", "face", "hat", "hand"] as Slot[]).flatMap((slot) => { const f = gear(slot, (slot === "hat" ? hat : wear?.[slot]) ?? ""); return f ? [{ slot, src: `/art/item/${f}.webp` }] : []; });
+  const worn = SLOTS.flatMap((slot) => { const f = gear(slot, (slot === "hat" ? hat : wear?.[slot]) ?? ""); return f ? [{ slot, src: `/art/item/${f}.webp` }] : []; });
   return <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={`block ${className}`} style={{ width: size, maxWidth: "100%" }}><Puppet who={who} move={mood} worn={worn} /></span>;
 }
 

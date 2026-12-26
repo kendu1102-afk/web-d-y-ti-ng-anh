@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { api, useApp } from "@/lib/client";
-import { assemble, OUTFITS, PIECES, type Earned, type Outfit, type Piece } from "@/lib/rewards";
+import { assemble, hatOf, OUTFITS, PIECES, type Earned, type Outfit, type Piece } from "@/lib/rewards";
 import { Gear, Pic, ItemArt } from "./art";
 import { Note } from "./ui";
 
@@ -21,7 +21,7 @@ export function useRewards() {
 }
 export function Coins({ n, size = 26 }: { n: number; size?: number }) { return <span className="inline-flex items-center gap-1 font-bold tabular-nums"><Pic e="🪙" size={size} />{n}<span className="sr-only"> xu</span></span>; }
 /** Hình lớn của một món trang phục. */
-export function TryOn({ x, size = 96, className = "" }: { x: Outfit; size?: number; className?: string }) { return <Gear slot={x.slot} v={x.slot === "hat" ? x.e : x.id} size={size} className={className} />; }
+export function TryOn({ x, size = 96, className = "" }: { x: Outfit; size?: number; className?: string }) { return <Gear slot={x.slot} v={x.slot === "hat" ? hatOf(x) : x.id} size={size} className={className} />; }
 
 /** Chọn một trang phục miễn phí sau khi làm đúng hết một bài. */
 export function PickOutfit({ rw }: { rw: ReturnType<typeof useRewards> }) {

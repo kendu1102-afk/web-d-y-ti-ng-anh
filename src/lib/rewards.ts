@@ -1,17 +1,35 @@
 /** Danh mục phần thưởng và phép tính thuần, dùng chung cho máy chủ và trình duyệt. */
 import { HOUSE_LEVELS, upId } from "./house";
+import type { Companion } from "./types";
 
-export type Slot = "hat" | "face" | "body" | "back" | "hand";
+export const SLOTS = ["body", "legs", "feet", "hat", "neck", "face", "back", "hand"] as const;
+export type Slot = (typeof SLOTS)[number];
 export type Wear = Partial<Record<Exclude<Slot, "hat">, string>>;
-/** draw = hình vẽ riêng trong Buddy; không có thì dùng hình emoji e. gift = chỉ nhận khi hoàn thành bộ sưu tập hoặc ngôi nhà. */
-export type Outfit = { id: string; name: string; slot: Slot; e: string; price: number; draw?: "cape" | "gown" | "suit" | "jetpack" | "tail"; color?: string; gift?: string };
+/** draw = hình vẽ riêng trong Buddy; không có thì dùng hình emoji e. of = món tách từ bộ đồ gốc của nhân vật đó. gift = chỉ nhận khi hoàn thành bộ sưu tập hoặc ngôi nhà. */
+export type Outfit = { id: string; name: string; slot: Slot; e: string; price: number; draw?: "cape" | "gown" | "suit" | "jetpack" | "tail"; color?: string; gift?: string; of?: Companion };
 
 export const PAY = { lesson: 10, perfect: 10, item: 30, chest: 5, play: 2, quest: 10 } as const;
 export const PLAYS_PER_DAY = 10;
 export type Earned = { kind: keyof typeof PAY; ref: string; amount: number };
 
-export const SLOT_NAME: Record<Slot, string> = { hat: "Mũ", face: "Kính", body: "Quần áo", back: "Sau lưng", hand: "Cầm tay" };
+export const SLOT_NAME: Record<Slot, string> = { body: "Áo, váy", legs: "Quần", feet: "Giày", hat: "Mũ", neck: "Cổ", face: "Kính", back: "Sau lưng", hand: "Cầm tay" };
 const o = (id: string, name: string, slot: Slot, e: string, price: number, more: Partial<Outfit> = {}): Outfit => ({ id: "o-" + id, name, slot, e, price, ...more });
+const G = { body: "👗", legs: "👖", feet: "👢", hat: "👑", neck: "🎀", back: "🦋" } as Record<Slot, string>;
+const kit = (of: Companion, list: string) => list.split("|").map((x) => { const [id, slot, price, ...n] = x.split(" "); return o(`${of}-${id}`, n.join(" "), slot as Slot, G[slot as Slot], Number(price), { of }); });
+/** Bộ đồ gốc của từng nhân vật, bán rời từng món. */
+export const KITS: Outfit[] = [
+  ...kit("hero", "suit body 30 Áo ngôi sao đỏ|pants legs 25 Quần siêu nhân đỏ|boots feet 20 Ủng đỏ|cape back 30 Áo choàng đỏ của Max"),
+  ...kit("shero", "suit body 30 Áo giáp mặt trời|pants legs 25 Quần tím sọc vàng|boots feet 20 Ủng vàng|cape back 30 Áo choàng xanh của Nova"),
+  ...kit("princess", "dress body 35 Váy công chúa xanh|shoes feet 20 Giày và tất trắng|tiara hat 25 Vương miện pha lê"),
+  ...kit("prince", "coat body 30 Áo lễ phục hoàng tử|pants legs 20 Quần trắng hoàng tử|boots feet 20 Ủng đen|crown hat 25 Vương miện vàng"),
+  ...kit("doll", "dress body 25 Váy vàng hoa nhí|shoes feet 15 Giày nâu tất trắng"),
+  ...kit("fairy", "dress body 30 Váy lá xanh|tights legs 20 Quần tất xanh lá|boots feet 20 Ủng nâu|wreath hat 20 Vòng hoa cài đầu|wings back 35 Cánh tiên"),
+  ...kit("astro", "suit body 35 Áo phi hành gia|pants legs 25 Quần phi hành gia|boots feet 20 Giày phi hành gia|helmet hat 30 Mũ phi hành gia"),
+  ...kit("aodai", "dress body 30 Áo dài hồng|pants legs 20 Quần lụa trắng|shoes feet 15 Giày trắng của Mai|nonla hat 20 Nón lá"),
+  ...kit("fox", "scarf neck 20 Khăn quàng xanh"), ...kit("bunny", "overalls legs 25 Quần yếm xanh|bow neck 15 Nơ cổ hồng"), ...kit("bear", "bow neck 15 Nơ cổ đỏ"),
+];
+/** Mũ cũ lưu bằng emoji, mũ trong bộ đồ gốc lưu bằng mã món. */
+export const hatOf = (x: Pick<Outfit, "id" | "e" | "of">) => (x.of ? x.id : x.e);
 export const OUTFITS: Outfit[] = [
   o("shirt", "Áo thun", "body", "👕", 15), o("dress", "Váy xanh", "body", "👗", 20), o("jersey", "Áo thể thao", "body", "🎽", 15), o("kimono", "Áo choàng hoa", "body", "👘", 25),
   o("karate", "Võ phục", "body", "🥋", 25), o("coat", "Áo khoác ấm", "body", "🧥", 25), o("tie", "Áo sơ mi cà vạt", "body", "👔", 20),
@@ -24,6 +42,7 @@ export const OUTFITS: Outfit[] = [
   o("teddy", "Gấu bông ôm tay", "hand", "🧸", 0, { gift: "dolls" }), o("tail", "Đuôi khủng long", "back", "🦖", 0, { draw: "tail", gift: "dinos" }),
   o("jetpack", "Ba lô phản lực", "back", "🚀", 0, { draw: "jetpack", gift: "space" }), o("gown", "Váy dạ hội", "body", "👑", 0, { draw: "gown", gift: "princess" }),
   o("racer", "Mũ cứu hộ", "hat", "⛑️", 0, { gift: "vehicles" }), o("bone", "Khúc xương cho cún", "hand", "🦴", 0, { gift: "pets" }), o("vest", "Áo kỹ sư xây dựng", "body", "🦺", 0, { gift: "house" }),
+  ...KITS,
 ];
 
 export type Piece = { id: string; name: string; e: string; price: number; needs?: string };

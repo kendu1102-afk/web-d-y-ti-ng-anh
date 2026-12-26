@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { q } from "@/lib/db";
-import { OUTFIT, PIECES } from "@/lib/rewards";
+import { hatOf, OUTFIT, PIECES, SLOTS } from "@/lib/rewards";
 import { levelOf, upBlocked } from "@/lib/house";
 import { grantGifts, ownedSet, rewardState, syncRewards } from "@/lib/rewards-server";
 import { body, HttpError, ownLearner, requireUser, route } from "@/lib/server";
@@ -14,7 +14,7 @@ export const GET = route(async (req) => {
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("buy"), learner: z.string(), item: z.string().max(40) }),
   z.object({ action: z.literal("pick"), learner: z.string(), item: z.string().max(40) }),
-  z.object({ action: z.literal("wear"), learner: z.string(), slot: z.enum(["hat", "face", "body", "back", "hand"]), item: z.string().max(40).nullable() }),
+  z.object({ action: z.literal("wear"), learner: z.string(), slot: z.enum(SLOTS), item: z.string().max(40).nullable() }),
 ]);
 export const POST = route(async (req) => {
   const u = await requireUser(); const b = await body(req, schema); const l = await ownLearner(u, b.learner);
@@ -25,7 +25,7 @@ export const POST = route(async (req) => {
       const x = OUTFIT.get(b.item);
       if (!x || x.slot !== b.slot) throw new HttpError(400, "Trang phục không hợp lệ.");
       if (!(await has(x.id))) throw new HttpError(403, "Con chưa có trang phục này.");
-      value = x.slot === "hat" ? x.e : x.id;
+      value = x.slot === "hat" ? hatOf(x) : x.id;
     }
     const wear = b.slot === "hat" ? { hat: value } : { wear: { ...l.settings.wear, [b.slot]: value || undefined } };
     await q("update learners set settings = settings || $2::jsonb where id=$1", [l.id, JSON.stringify(wear)]);

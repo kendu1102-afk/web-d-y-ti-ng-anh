@@ -6,8 +6,8 @@ export type Rig = {
   /** l, r là bên trái, bên phải của ảnh. Tay: vai, khuỷu, bàn tay. Chân: hông, gối, bàn chân. */
   arms: { l: Limb; r: Limb }; legs: { l: Limb; r: Limb };
   eyes: { at: P[]; rx: number; ry: number }; mouth?: { at: P; rx: number; ry: number };
-  /** Nửa bề ngang thân ở ngực và nửa bề dày cánh tay, để may quần áo vừa người. */
-  body: { half: number; arm: number };
+  /** Nửa bề ngang thân ở ngực và nửa bề dày cánh tay, ống chân, để may quần áo vừa người. */
+  body: { half: number; arm: number; leg?: number };
   /** Váy liền của nhân vật: nửa bề ngang và độ cao gấu váy; váy mới phải trùm kín váy này. */
   skirt?: { half: number; y: number };
   /** Bề ngang má, tai hay tóc: đoạn thẳng và nửa bề dày, giữ cho mặt không bị tay kéo theo. */
@@ -137,6 +137,52 @@ export function tailor(r: Rig, c: Cloth): Skin {
     const g = hold(at[0], at[1], [0, 1, ...legs, ...extra]).slice(0, 1).map(([m]): [number, number] => [m, k]); return { at, hold: [...h.slice(0, USE - 1).map(([m, q]): [number, number] => [m, q * (1 - k)]), ...g] };
   });
   return sew([{ s: sleeve, keep: (x, y) => out(x) >= arm0 * 0.72 && y < mix(c.arm[1], c.cuff[1], clamp((out(x) - arm0) / Math.max(1, arm1 - arm0))) + c.thick * (1.1 + 1.1 * clamp((out(x) - arm0) / Math.max(1, arm1 - arm0))) && (out(x) > arm0 * 1.05 || y < c.arm[1] + c.thick * (0.98 - ((arm0 * 1.05 - out(x)) / arm0) * 0.8)) }, { s: trunk, keep: (x, y) => out(x) <= arm0 * 1.04 || (out(x) < 1.25 * Math.max(c.half, c.flare ?? 0) && y > c.waist - (c.waist - c.arm[1] - c.thick) * 0.6) }], c.size);
+}
+
+/** Khớp của ảnh gốc mà một món đồ được tách ra. */
+export type Source = Pick<Rig, "size" | "neck" | "pelvis" | "top" | "arms" | "legs" | "body"> & { /** Đường từ nách trái đi ra ngoài: phía trên là tay áo, phía dưới là thân áo hay váy. */ pit: P[] };
+const LEGS = [6, 7, 8, 9], NO_HEAD = [1], thin = (r: Pick<Rig, "body">) => r.body.leg ?? r.body.half * 0.36;
+/** Đưa một điểm từ khúc xương a-b sang khúc xương p-q, giữ khoảng cách ngang nhân với wide. */
+const carry = ([x, y]: P, a: P, b: P, p: P, q: P, wide: number, tail = 1): P => {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]), M = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, vx = (q[0] - p[0]) / M, vy = (q[1] - p[1]) / M;
+  const d = (x - a[0]) * ux + (y - a[1]) * uy, o = (y - a[1]) * ux - (x - a[0]) * uy, e = d > L ? M + (d - L) * tail : (d * M) / L; return [p[0] + vx * e - vy * o * wide, p[1] + vy * e + vx * o * wide];
+};
+/** Vị trí dọc theo chân: hông 0, gối 1, bàn chân 2. */
+const along = ([a, b, c]: Limb, y: number) => (y < b[1] ? (y - a[1]) / (b[1] - a[1]) : 1 + (y - b[1]) / (c[1] - b[1]));
+/** Mặc món đồ tách từ ảnh gốc của nhân vật khác: mỗi điểm vải đi theo đúng xương của nó sang người mới. */
+export function refit(r: Rig, s: Source, kind: "top" | "legs" | "feet", from: P, size: P): Skin {
+  const near = grip(s as unknown as Rig), hold = grip(r), feet = (q: Pick<Rig, "legs">) => Math.max(q.legs.l[2][1], q.legs.r[2][1]), sx = (r.body.half / s.body.half) * (kind === "legs" ? 1.04 : 1.08), low = sx > 1.15 ? 1.15 + (sx - 1.15) * 0.4 : sx, sa = (r.body.arm / s.body.arm) * 1.14, sl = (thin(r) / thin(s)) * 1.12, more = (r.extra ?? []).map((_, k) => 10 + k);
+  const trunk = ([x, y]: P): P => {
+    const u = (y - s.neck[1]) / (s.pelvis[1] - s.neck[1]), c = mix(s.neck[0], s.pelvis[0], clamp(u)), wide = kind === "top" ? mix(sx, low, clamp((u - 0.7) / 0.6)) : sx;
+    return [mix(r.neck[0], r.pelvis[0], clamp(u)) + (x - c) * wide, u <= 1 ? mix(r.neck[1], r.pelvis[1], u) : r.pelvis[1] + ((y - s.pelvis[1]) * (feet(r) - r.pelvis[1])) / (feet(s) - s.pelvis[1])];
+  };
+  /** Điểm nằm phía tay áo của đường nách (bên phải lấy đối xứng). */
+  const sleeve = ([x, y]: P) => { const o = Math.abs(x - s.pelvis[0]), d = s.pit.map((e): P => [Math.abs(e[0] - s.pelvis[0]), e[1]]), i = Math.max(1, d.findIndex((e) => e[0] >= o)) , j = d[d.length - 1][0] < o ? d.length - 1 : i, [m, n] = [d[j - 1], d[j]]; return y < m[1] + ((o - m[0]) * (n[1] - m[1])) / Math.max(1, n[0] - m[0]); };
+  const cut = (half?: boolean) => mesh(size, (x0, y0) => {
+    const at: P = [x0 + from[0], y0 + from[1]], base = trunk(at), left = half ?? at[0] < s.pelvis[0], side = left ? "l" : "r";
+    if (kind === "top") {
+      const h = near(at[0], at[1], [...NO_HEAD, ...LEGS]), [a, b, c] = s.arms[side], [p, q, t] = r.arms[side], of = (k: number) => h.reduce((n, [m, w]) => n + (m === k ? w : 0), 0), a1 = of(left ? 2 : 4), a2 = of(left ? 3 : 5);
+      const o = Math.abs(at[0] - s.pelvis[0]) - Math.abs(s.pit[0][0] - s.pelvis[0]), out = clamp(o / s.body.arm), arms = o > 0 ? (sleeve(at) ? mix(a1 + a2, 1, out) : 0) : (a1 + a2) * clamp((s.pit[0][1] + s.body.arm * 0.6 - at[1]) / s.body.arm), k = arms / Math.max(1e-6, a1 + a2), w1 = a1 * k, w2 = a2 * k, w0 = Math.max(0, 1 - w1 - w2);
+      const up = carry(at, a, b, p, q, sa), dn = carry(at, b, c, q, t, sa), to: P = [base[0] * w0 + up[0] * w1 + dn[0] * w2, base[1] * w0 + up[1] * w1 + dn[1] * w2];
+      return { at: to, hold: w1 + w2 < 0.03 && at[1] > s.pelvis[1] ? hold(to[0], to[1], [...NO_HEAD, ...ARMS, ...more]) : [[0, w0], [left ? 2 : 4, w1], [left ? 3 : 5, w2]] };
+    }
+    const S = s.legs[side], R = r.legs[side], m = along(S, at[1]), k = clamp((m - 0.9) / 0.2), up = carry(at, S[0], S[1], R[0], R[1], sl), dn = carry(at, S[1], S[2], R[1], R[2], sl, sl), leg: P = [mix(up[0], dn[0], k), mix(up[1], dn[1], k)], u = kind === "feet" ? 1 : clamp((m + 0.1) / 0.6), e = u * u * (3 - 2 * u);
+    const to: P = [mix(base[0], leg[0], e), mix(base[1], leg[1], e)]; return { at: to, hold: hold(to[0], to[1], [...NO_HEAD, ...ARMS, ...more, ...(kind === "feet" ? [0, ...(left ? [8, 9] : [6, 7])] : [])]) };
+  });
+  if (kind === "top") {
+    // Dưới nách, tay áo và sườn áo là hai mảnh rời, không thì vải bị kéo sợi khi giơ tay.
+    const m = cut(), wide = Math.abs(s.pit[0][0] - s.pelvis[0]), idx: number[] = [], kind = (v: number) => { const e: P = [m.uv[v * 2] * size[0] + from[0], m.uv[v * 2 + 1] * size[1] + from[1]]; return Math.abs(e[0] - s.pelvis[0]) <= wide ? 0 : sleeve(e) ? 1 : 2; };
+    for (let t = 0; t < m.idx.length; t += 3) { const v = [m.idx[t], m.idx[t + 1], m.idx[t + 2]], n = v.map(kind); if (!(n.includes(1) && n.includes(2))) idx.push(...v); }
+    return { ...m, idx: new Uint16Array(idx) };
+  }
+  // Hai ống là hai mảnh riêng để không dính vào nhau khi dang chân.
+  const mid = s.pelvis[0] - from[0]; return sew([{ s: cut(true), keep: (x) => x <= mid + STEP / 2 }, { s: cut(false), keep: (x) => x >= mid - STEP / 2 }], size);
+}
+/** Bỏ đoạn chân đã có quần hoặc giày che, để quần soóc và giày sẵn có không lộ ra ngoài. */
+export function hideLegs(r: Rig, s: Skin, spans: P[]): Skin {
+  const off = (v: number) => { const x = s.rest[v * 2], y = s.rest[v * 2 + 1], m = along(r.legs[x < r.pelvis[0] ? "l" : "r"], y); let other = 0; for (let i = 0; i < USE; i++) { const b = s.bone[v * USE + i]; if (b > 9 || (b > 0 && b < 6)) other += s.w[v * USE + i]; } return other < 0.35 && spans.some(([a, b]) => m >= a && m <= b); };
+  const idx: number[] = []; for (let t = 0; t < s.idx.length; t += 3) if (!(off(s.idx[t]) && off(s.idx[t + 1]) && off(s.idx[t + 2]))) idx.push(s.idx[t], s.idx[t + 1], s.idx[t + 2]);
+  return { ...s, idx: new Uint16Array(idx) };
 }
 
 /** Ma trận của từng xương ở một tư thế: thân, đầu, tay trái (2), tay phải (2), chân trái (2), chân phải (2), rồi phần thêm. */

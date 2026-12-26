@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { FIT, GEAR, type Sewn } from "@/content/gear";
 import { CLOTHS, RIGS } from "@/content/rigs";
-import { apply, armSkin, bonesAt, deform, pose, skin, tailor, type Move, type P, type Rig, type Skin } from "@/lib/puppet";
+import { apply, armSkin, bonesAt, deform, hideLegs, pose, refit, skin, tailor, type Move, type P, type Rig, type Skin } from "@/lib/puppet";
 import type { Slot } from "@/lib/rewards";
 import type { Companion } from "@/lib/types";
 
@@ -28,11 +29,19 @@ const load = (src: string) => { let p = images.get(src); if (!p) { p = new Promi
 type Layer = Skin & { out: Float32Array; src: string };
 const made = new Map<string, Layer>();
 const layer = (key: string, src: string, build: () => Skin): Layer => { let l = made.get(key); if (!l) { const k = build(); l = { ...k, out: new Float32Array(k.rest.length), src }; made.set(key, l); } return l; };
-/** Các lớp vẽ theo thứ tự: thân, tay, quần áo, rồi đầu đè lên cổ áo. */
-function layersOf(who: Companion, cloth?: string): Layer[] {
-  const r = RIGS[who], tuck = !!(cloth && CLOTHS[cloth]?.flare && r.skirt), bare = cloth && r.bare ? "-bare" : "", body = layer(who + (tuck ? "-tuck" : "") + bare, `/art/body/${who}${bare}.webp`, () => skin(r, tuck)), list = [body];
+/** Các lớp vẽ theo thứ tự: thân, tay, quần, giày, áo, rồi đầu đè lên cổ áo. on: món đang mặc ở từng chỗ. */
+function layersOf(who: Companion, on: Partial<Record<Slot, string>>): Layer[] {
+  const r = RIGS[who], cloth = on.body, made = cloth ? CLOTHS[cloth] : undefined, top = cloth ? GEAR[cloth] : undefined, legs = GEAR[on.legs ?? ""], feet = GEAR[on.feet ?? ""];
+  const tuck = !!(made?.flare && r.skirt), bare = (made || top) && r.bare ? "-bare" : "", spans = [legs, feet].flatMap((x) => (x?.hide ? [x.hide] : []));
+  const worn = (id: string, g: Sewn) => layer(`${who}|${id}`, `/art/gear/${id}.webp`, () => refit(r, g.from, g.kind, g.box, g.size));
+  const list = [layer([who, tuck, bare, spans.join("/")].join("|"), `/art/body/${who}${bare}.webp`, () => hideLegs(r, skin(r, tuck), spans))];
   if (r.split) list.push(layer(who + "-arms" + bare, `/art/body/${who}-arms${bare}.webp`, () => armSkin(r)));
-  if (cloth && CLOTHS[cloth]) { list.push(layer(`${who}|${cloth}`, `/art/cloth/${cloth}.webp`, () => tailor(r, CLOTHS[cloth]))); }
+  // Quần yếm mặc ngoài áo thun, nhưng nằm trong váy.
+  const over = !!legs?.over && !made?.flare && !/dress/.test(cloth ?? "");
+  const pants = () => { const g = worn(on.legs!, legs!); if (!feet?.hide || feet.hide[0] > 1.55) return g; const cut: P = [feet.hide[0] + 0.08, 9]; return layer(`${who}|${on.legs}|${cut[0]}`, g.src, () => hideLegs(r, g, [cut])); };
+  if (legs && !over) list.push(pants()); if (feet) list.push(worn(on.feet!, feet));
+  if (made) list.push(layer(`${who}|${cloth}`, `/art/cloth/${cloth}.webp`, () => tailor(r, made))); else if (top) list.push(worn(cloth!, top));
+  if (legs && over) list.push(pants());
   if (list.length > 1) list.splice(r.front ? 1 : list.length, 0, layer(who + "-head", `/art/body/${who}-head.webp`, () => skin(r)));
   return list;
 }
@@ -46,7 +55,10 @@ export type Worn = { slot: Slot; src: string }[];
 const between = (a: P, b: P, u: number): P => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
 /** Chỗ gắn của món đồ: xương, tâm, cỡ (tính bằng điểm ảnh của nhân vật). */
 function anchor(slot: Slot, src: string, r: Rig): { bone: number; at: P; size: number; turn?: number } {
-  const S = r.arms.r[0][0] - r.arms.l[0][0], head = r.neck[1] - r.top[1], hatW = head * 0.94;
+  const S = r.arms.r[0][0] - r.arms.l[0][0], head = r.neck[1] - r.top[1], hatW = head * 0.94, fit = FIT[src.match(/item\/[a-z]+-(.+?)(-back)?\.webp/)?.[1] ?? ""];
+  if (fit && slot === "hat") return { bone: 1, at: [r.top[0], r.top[1] + head * fit[1]], size: head * fit[0] };
+  if (fit && slot === "back") return { bone: 0, at: between(r.neck, r.pelvis, fit[1]), size: S * fit[0] };
+  if (fit && slot === "neck") return { bone: 0, at: [r.neck[0], r.neck[1] + S * fit[1]], size: S * fit[0] };
   if (slot === "hat") return /ribbon|flower/.test(src) ? { bone: 1, at: [r.top[0] + head * 0.3, r.top[1] + head * 0.17], size: head * 0.42 } : { bone: 1, at: [r.top[0], r.top[1] + head * (/crown|tophat/.test(src) ? -0.06 : 0.08)], size: hatW };
   if (slot === "face") { const [a, b] = r.eyes.at; return { bone: 1, at: between(a, b, 0.5), size: Math.abs(b[0] - a[0]) * 2.05 }; }
   if (slot === "back") return { bone: 0, at: between(r.neck, r.pelvis, /wings/.test(src) ? 0.2 : 0.75), size: S * (/wings/.test(src) ? 3.6 : /cape/.test(src) ? 2.5 : 2.1) };
@@ -60,7 +72,7 @@ export function Puppet({ who, move, worn }: { who: Companion; move: Move; worn: 
   useEffect(() => { state.current.move = move; state.current.since = -1; }, [move]);
   useEffect(() => {
     const el = ref.current!, c2 = el.getContext("2d"), r = RIGS[who]; let gone = false, stop = () => {}, io: IntersectionObserver | null = null;
-    const cloth = worn.find((x) => x.slot === "body")?.src.match(/body-(.+)\.webp/)?.[1], layers = layersOf(who, cloth), items = worn.filter((x) => x.slot !== "body");
+    const sewn = (x: Worn[number]) => ["body", "legs", "feet"].includes(x.slot), layers = layersOf(who, Object.fromEntries(worn.filter(sewn).map((x) => [x.slot, x.src.match(/item\/[a-z]+-(.+)\.webp/)?.[1]]))), items = worn.filter((x) => !sewn(x)).flatMap((x) => (x.src.includes("nonla") ? [{ slot: "hat" as Slot, src: x.src.replace(".webp", "-back.webp"), under: true }, x] : [x])) as (Worn[number] & { under?: boolean })[];
     const seed = who.length * 1.7 + who.charCodeAt(1) * 0.37;
     Promise.all([Promise.all(layers.map((l) => load(l.src))), Promise.all(items.map((x) => load(x.src)))]).then(([imgs, gear]) => {
       const e = engine(); if (gone) return; if (!e || !c2) return setStill(true);
@@ -74,7 +86,7 @@ export function Puppet({ who, move, worn }: { who: Companion; move: Move; worn: 
         gl.viewport(0, g.canvas.height - h, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform2f(g.box, box[0], box[1]); gl.uniform2f(g.off, off[0], off[1]);
         layers.forEach((s, i) => {
-          deform(r, s, p, bones, s.out, !s.src.includes("/cloth/"));
+          deform(r, s, p, bones, s.out, s.src.includes("/body/"));
           let tex = g.tex.get(s.src);
           if (!tex) { tex = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgs[i]); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); g.tex.set(s.src, tex); }
           gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -85,9 +97,9 @@ export function Puppet({ who, move, worn }: { who: Companion; move: Move; worn: 
         const [fx] = apply([1, 0, 0, 1, off[0], off[1]], [(r.legs.l[2][0] + r.legs.r[2][0]) / 2, 0]), sw = r.size[1] * 0.2 * (1 + p.dy * 2);
         c2.fillStyle = "rgba(20,40,50,.2)"; c2.beginPath(); c2.ellipse(fx * z, k * FLOOR * z, sw * z, sw * 0.16 * z, 0, 0, 7); c2.fill();
         const put = (slot: Slot, i: number) => { const a = anchor(slot, items[i].src, r), b = bones[a.bone], [x, y] = apply(b, a.at), im = gear[i], q = a.size * z; c2.setTransform(1, 0, 0, 1, (x + off[0]) * z, (y + off[1]) * z); if (!a.turn) c2.rotate(Math.atan2(b[1], b[0])); if (/wings/.test(items[i].src)) c2.scale(0.8 + 0.2 * Math.sin(t * 5), 1); c2.drawImage(im, -q / 2, -q / 2, q, q); c2.setTransform(1, 0, 0, 1, 0, 0); };
-        items.forEach((x, i) => x.slot === "back" && put(x.slot, i));
+        items.forEach((x, i) => (x.slot === "back" || x.under) && put(x.slot, i));
         c2.drawImage(g.canvas, 0, 0, w, h, 0, 0, w, h);
-        for (const slot of ["face", "hat", "hand"] as Slot[]) items.forEach((x, i) => x.slot === slot && put(slot, i));
+        for (const slot of ["neck", "face", "hat", "hand"] as Slot[]) items.forEach((x, i) => x.slot === slot && !x.under && put(slot, i));
       };
       draw(0.9);
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
