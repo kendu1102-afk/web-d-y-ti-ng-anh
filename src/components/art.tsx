@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ITEM_PHOTOS, PHOTOS } from "@/content/photos";
 import { emojiFile } from "@/lib/emoji";
-import { OUTFIT, type Wear } from "@/lib/rewards";
+import { OUTFIT, type Slot, type Wear } from "@/lib/rewards";
 import type { Companion, Word } from "@/lib/types";
 
 export type BuddyId = Companion;
@@ -13,7 +13,7 @@ export const BUDDIES: { id: BuddyId; name: string; vi: string; line: string }[] 
   { id: "doll", name: "Lily", vi: "Búp bê Lily", line: "Hi! I'm Lily. Let's play!" }, { id: "princess", name: "Rosa", vi: "Công chúa Rosa", line: "Hello! I'm Princess Rosa." },
   { id: "hero", name: "Max", vi: "Siêu nhân Max", line: "Hi! I'm Super Max!" }, { id: "shero", name: "Nova", vi: "Nữ siêu nhân Nova", line: "Hi! I'm Super Nova!" },
   { id: "prince", name: "Leo", vi: "Hoàng tử Leo", line: "Hello! I'm Prince Leo." }, { id: "fairy", name: "Fay", vi: "Nàng tiên Fay", line: "Hello! I'm Fay the fairy." },
-  { id: "astro", name: "Sky", vi: "Phi hành gia Sky", line: "Hi! I'm Sky. I can fly!" }, { id: "aodai", name: "Mai", vi: "Bé Mai áo dài", line: "Hello! I'm Mai. I'm from Vietnam." },
+  { id: "astro", name: "Sky", vi: "Phi hành gia Sky", line: "Hi! I'm Sky. I can fly!" }, { id: "aodai", name: "Mai", vi: "Mai áo dài", line: "Hello! I'm Mai. I'm from Vietnam." },
 ];
 
 /** Hình 3D (Fluent Emoji) tự lưu; thiếu thì lùi về Twemoji, rồi tới emoji của máy. */
@@ -31,40 +31,26 @@ export function ItemArt({ e, size = 60, className = "" }: { e: string; size?: nu
 }
 
 const HATS: Record<string, string> = { "🎩": "tophat", "🧢": "cap", "👒": "straw", "🎓": "grad", "👑": "crown", "🪖": "helmet", "🎀": "ribbon", "🌺": "flower", "⛑️": "racer" };
-const FACE: Record<Mood, string> = { happy: "happy", cheer: "cheer", surprised: "talking", thinking: "thinking", talking: "talking" };
-/** Lớp riêng của nhân vật người: tóc sau lưng, đồ đeo lưng và đồ trên đầu mặc định (nhường chỗ khi bé mặc món khác). */
-const DOLL: Partial<Record<BuddyId, { hair?: 1; back?: 1; top?: 1 }>> = { doll: { hair: 1, top: 1 }, princess: { hair: 1, top: 1 }, hero: { back: 1 }, shero: { hair: 1, back: 1 }, prince: { back: 1, top: 1 }, fairy: { back: 1, top: 1 }, astro: { top: 1 }, aodai: { hair: 1, top: 1 } };
-/** Nhân vật nguyên bản, dựng 3D thành từng lớp ảnh trong suốt rồi xếp chồng: lưng, thân, áo, đầu, kính, mũ, đồ cầm tay. */
+/** Hình riêng của một món trang phục (public/art/item). */
+const gear = (slot: string, v: string) => (slot === "hat" ? HATS[v] && `hat-${HATS[v]}` : OUTFIT.has(v) && `${slot}-${v.slice(2)}`) || "";
+export function Gear({ slot, v, size = "100%", className = "" }: { slot: Slot; v: string; size?: number | string; className?: string }) {
+  const f = gear(slot, v); return f ? <img src={`/art/item/${f}.webp`} alt="" draggable={false} className={`object-contain ${className}`} style={{ width: size, height: size }} /> : null;
+}
+const SPOT: Record<Slot, string> = { hat: "-right-[5%] -top-[5%]", face: "-left-[5%] -top-[5%]", back: "-left-[5%] top-[33%]", body: "-bottom-[5%] -left-[5%]", hand: "-bottom-[5%] -right-[5%]" };
+/** Chân dung nhân vật đồng hành. Món đồ đang mặc hiện thành huy hiệu quanh khung; tâm trạng hiện bằng chuyển động và viền. */
 export function Buddy({ who = "fox", mood = "happy", size = 140, hat, wear, label, className = "" }: { who?: BuddyId; mood?: Mood; size?: number | string; hat?: string; wear?: Wear; label?: string; className?: string }) {
-  const up = mood === "cheer", pose = up ? "u" : "d";
-  const id = (slot: keyof Wear) => { const x = wear?.[slot]; return x && OUTFIT.has(x) ? x.slice(2) : ""; };
-  const back = id("back"), body = id("body"), face = id("face"), hand = id("hand");
-  const doll = DOLL[who], top = doll?.top && !(hat && HATS[hat]);
-  const layer = (name: string, cls = "") => <image key={name} href={`/art/buddy/${name}.webp`} width="120" height="150" className={cls} />;
+  const on = (Object.keys(SPOT) as Slot[]).map((k) => [k, (k === "hat" ? hat : wear?.[k]) ?? ""] as const).filter(([k, v]) => gear(k, v));
   return (
-    <svg viewBox="0 0 120 150" width={size} style={{ height: "auto", maxWidth: "100%" }} role={label ? "img" : undefined} aria-label={label} aria-hidden={!label} className={`${up ? "hop" : ""} ${className}`}>
-      <ellipse cx="60" cy="145" rx="30" ry="4" fill="#000" opacity=".13" />
-      <g className="a breathe">
-        {back && layer(`back-${back}`)}
-        {(who === "fox" || who === "bunny") && back !== "tail" && layer(`l-${who}`)}
-        {doll?.back && !back && !body && layer(`d-${who}`)}
-        {doll?.hair && layer(`l-${who}`)}
-        {layer(`t-${doll && body ? "kid" : who}-${pose}`)}
-        {body && layer(`body-${body}-${pose}`)}
-        {top && who === "astro" && layer("o-astro")}
-        {mood === "talking" && layer(`h-${who}-happy`)}
-        {layer(`h-${who}-${FACE[mood]}`, mood === "talking" ? "a chat" : "")}
-        {face && <g transform={doll ? "translate(0 5)" : undefined}>{layer(`face-${face}`)}</g>}
-        {top && who !== "astro" && layer(`o-${who}`)}
-        {hat && HATS[hat] && layer(`hat-${HATS[hat]}`)}
-        {hand && <g transform={up ? "translate(7 -32)" : undefined}>{layer(`hand-${hand}`)}</g>}
-      </g>
-      {mood === "thinking" && <g fill="#7fa9b5"><circle cx="103" cy="30" r="3" /><circle cx="110" cy="20" r="4.5" /></g>}
-    </svg>
+    <span className={`relative block ${mood === "cheer" ? "hop" : ""} ${className}`} style={{ width: size, maxWidth: "100%" }}>
+      {mood === "talking" && <span className="buddy-talk absolute inset-0 rounded-[24%]" />}
+      <img src={`/art/avatar/${who}.webp`} alt={label ?? ""} draggable={false} className="relative block aspect-square w-full rounded-[24%] border-[3px] border-white bg-soft object-cover shadow-md" />
+      {on.map(([k, v]) => <span key={k} className={`absolute grid aspect-square w-[29%] place-items-center rounded-full border border-line bg-white p-[4%] shadow-sm ${SPOT[k]}`}><Gear slot={k} v={v} /></span>)}
+      {(mood === "thinking" || mood === "surprised") && !on.some(([k]) => k === "hat") && <span className="pop absolute -right-[5%] -top-[5%] w-[32%]"><Pic e={mood === "thinking" ? "🤔" : "😮"} size="100%" /></span>}
+    </span>
   );
 }
 
-/** Ảnh chụp thật của một từ hoặc hành động (nguồn và tác giả ở trang /nguon-anh). */
+/** Ảnh thật của một từ hoặc hành động (nguồn và tác giả ở trang /nguon-anh). */
 export function Photo({ word, size = 160, label = "" }: { word: string; size?: number | string; label?: string }) {
   return <img src={`/photo/${PHOTOS[word][0]}.webp`} alt={label} draggable={false} className="rounded-2xl object-cover shadow-sm" style={{ width: size, maxWidth: "100%", aspectRatio: "1", height: "auto" }} />;
 }

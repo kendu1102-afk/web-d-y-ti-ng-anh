@@ -59,6 +59,7 @@ button { cursor: pointer; } button:disabled { cursor: not-allowed; opacity: .5; 
 @keyframes drift { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(10px); } }
 @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.buddy-talk { animation: ring .9s ease-out infinite; box-shadow: 0 0 0 3px var(--ring, #f2a33a); } @keyframes ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.12); opacity: 0; } }
 .breathe { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; } .blink { animation: blink 4.6s infinite; } .talk { animation: talk .28s ease-in-out infinite; }
 .chat { animation: chat .34s linear infinite; } .wag { animation: wag 1.4s ease-in-out infinite; } .hop { animation: hop .8s ease-in-out 3; } .drift { animation: drift 9s ease-in-out infinite; }
 .pop { animation: pop .28s ease-out; } .rise { animation: rise .35s ease-out both; } .bob { animation: breathe 2.6s ease-in-out infinite; }

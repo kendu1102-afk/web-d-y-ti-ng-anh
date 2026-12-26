@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, useApp } from "@/lib/client";
 import { assemble, OUTFITS, PIECES, type Earned, type Outfit } from "@/lib/rewards";
-import { Buddy, Pic, ItemArt } from "./art";
+import { Gear, Pic, ItemArt } from "./art";
 import { Note } from "./ui";
 
 export type Rewards = { coins: number; owned: string[]; picks: number };
@@ -19,13 +19,13 @@ export function useRewards() {
   return { r, err, busy, gifts, clearGifts: () => setGifts([]), buy: (item: string) => run({ action: "buy", item }), pick: (item: string) => run({ action: "pick", item }), wear: (slot: string, item: string | null) => run({ action: "wear", slot, item }) };
 }
 export function Coins({ n, size = 26 }: { n: number; size?: number }) { return <span className="inline-flex items-center gap-1 font-bold tabular-nums"><Pic e="🪙" size={size} />{n}<span className="sr-only"> xu</span></span>; }
-/** Nhân vật mặc thử một món. */
-export function TryOn({ x, size = 96 }: { x: Outfit; size?: number }) { const { settings: s } = useApp(); return <Buddy who={s.companion} hat={x.slot === "hat" ? x.e : ""} wear={x.slot === "hat" ? {} : { [x.slot]: x.id }} size={size} />; }
+/** Hình lớn của một món trang phục. */
+export function TryOn({ x, size = 96, className = "" }: { x: Outfit; size?: number; className?: string }) { return <Gear slot={x.slot} v={x.slot === "hat" ? x.e : x.id} size={size} className={className} />; }
 
 /** Chọn một trang phục miễn phí sau khi làm đúng hết một bài. */
 export function PickOutfit({ rw }: { rw: ReturnType<typeof useRewards> }) {
   const { t } = useApp(); const [got, setGot] = useState<Outfit | null>(null); const [all, setAll] = useState(false);
-  if (got) return <div className="card pop space-y-3 text-center"><TryOn x={got} size={150} /><p className="text-xl font-bold">{t("Con đã nhận", "You got")}: {got.name}!</p><div className="flex flex-wrap justify-center gap-2"><button className="btn btn-main" disabled={rw.busy} onClick={async () => { if (await rw.wear(got.slot, got.id)) setGot(null); }}>{t("Mặc luôn", "Wear it")}</button><button className="btn btn-soft" onClick={() => setGot(null)}>{t("Để sau", "Later")}</button></div></div>;
+  if (got) return <div className="card pop space-y-3 text-center"><TryOn x={got} size={150} className="mx-auto" /><p className="text-xl font-bold">{t("Con đã nhận", "You got")}: {got.name}!</p><div className="flex flex-wrap justify-center gap-2"><button className="btn btn-main" disabled={rw.busy} onClick={async () => { if (await rw.wear(got.slot, got.id)) setGot(null); }}>{t("Mặc luôn", "Wear it")}</button><button className="btn btn-soft" onClick={() => setGot(null)}>{t("Để sau", "Later")}</button></div></div>;
   if (!rw.r?.picks) return null;
   const left = OUTFITS.filter((x) => !x.gift && !rw.r!.owned.includes(x.id)); if (!left.length) return null;
   // Gợi ý khác loại nhau trước để bé dễ chọn.

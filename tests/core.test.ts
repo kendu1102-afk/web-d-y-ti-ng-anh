@@ -16,7 +16,7 @@ const lessons = ALL_CONTENT.filter((c) => c.kind === "lesson");
 describe("hình minh họa", () => {
   it("mỗi ảnh có tệp, tác giả, nguồn, giấy phép và gắn với một từ có thật", () => {
     const words = new Set(lessons.flatMap((l) => (l.data as Lesson).words.flatMap((w) => [w.en, w.anim ?? ""])));
-    for (const [word, [file, by, url, license]] of Object.entries(PHOTOS)) { expect(existsSync(`public/photo/${file}.webp`), word).toBe(true); expect(words.has(word), word).toBe(true); expect(by, word).not.toBe(""); expect(url).toMatch(/^https:/); expect(["Unsplash", "CC BY 2.0"]).toContain(license); }
+    for (const [word, [file, by, url, license]] of Object.entries(PHOTOS)) { expect(existsSync(`public/photo/${file}.webp`), word).toBe(true); expect(words.has(word), word).toBe(true); expect(by, word).not.toBe(""); expect(url).toMatch(/^https:/); expect(["Unsplash", "CC BY 2.0", "AI"]).toContain(license); }
   });
   it("mọi từ Pre-A1 và A1 đều có ảnh thật, trừ màu và số đếm được", () => {
     const bare = lessons.filter((l) => l.level === "pre-a1" || l.level === "a1").flatMap((l) => (l.data as Lesson).words).filter((w) => !w.color && !w.num && !PHOTOS[w.en] && !(w.anim && PHOTOS[w.anim]));
@@ -28,10 +28,9 @@ describe("hình minh họa", () => {
   });
   it("mọi trang phục, phần nhà và khung cảnh đều có lớp hình", () => {
     const art = (p: string) => expect(existsSync(`public/art/${p}.webp`), p).toBe(true);
-    for (const o of OUTFITS) { const n = o.id.slice(2); if (o.slot === "body") { art(`buddy/body-${n}-d`); art(`buddy/body-${n}-u`); } else if (o.slot !== "hat") art(`buddy/${o.slot}-${n}`); }
-    for (const w of ["fox", "bunny", "bear", "robot"]) { art(`buddy/t-${w}-d`); art(`buddy/t-${w}-u`); for (const m of ["happy", "cheer", "thinking", "talking"]) art(`buddy/h-${w}-${m}`); }
-    for (const w of COMPANIONS.slice(4)) { art(`buddy/t-${w}-d`); art(`buddy/t-${w}-u`); for (const m of ["happy", "cheer", "thinking", "talking"]) art(`buddy/h-${w}-${m}`); }
-    for (const n of ["t-kid-d", "t-kid-u", "l-doll", "l-princess", "l-shero", "l-aodai", "d-hero", "d-shero", "d-prince", "d-fairy", "o-doll", "o-princess", "o-prince", "o-fairy", "o-astro", "o-aodai"]) art(`buddy/${n}`);
+    for (const o of OUTFITS) if (o.slot !== "hat") art(`item/${o.slot}-${o.id.slice(2)}`);
+    for (const h of ["tophat", "cap", "straw", "grad", "crown", "helmet", "ribbon", "flower", "racer"]) art(`item/hat-${h}`);
+    for (const w of COMPANIONS) art(`avatar/${w}`);
     for (const h of HOUSE) { art(`house/${h.id.slice(2)}`); art(`house/i-${h.id.slice(2)}`); }
     art("map");
     for (const s of ["forest", "river", "farm", "city", "home", "market", "station", "school", "airport", "sky"]) art(`scene/${s}`);
