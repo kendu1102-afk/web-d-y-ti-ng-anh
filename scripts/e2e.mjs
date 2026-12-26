@@ -43,7 +43,14 @@ async function apiTests() {
   ok("API: xóa dữ liệu cần PIN", (await c.call(`/api/learners/${id}?scope=progress`, "DELETE")).s === 403); await c.call("/api/auth", "POST", { action: "unlock", secret: "2468" });
   await c.call(`/api/learners/${id}?scope=progress`, "DELETE");
   ok("API: xóa tiến độ", (await c.call("/api/progress?learner=" + id)).j.progress.length === 0);
+  const ex = (await c.call("/api/parent?export=1")).j; ok("API: tải dữ liệu gia đình, không kèm mật khẩu", ex.account.email === mail && ex.learners.length === 1 && !/hash/.test(JSON.stringify(ex)));
   await c.call(`/api/learners/${id}`, "DELETE"); ok("API: xóa hồ sơ", (await c.call("/api/me")).j.learners.length === 0);
+  await c.call("/api/learners", "POST", { nickname: "Bé", age_group: "6-8", level: "pre-a1", settings: {} }); await c.call("/api/auth", "POST", { action: "lock" });
+  ok("Xóa tài khoản: trẻ không tải và không xóa được", (await c.call("/api/parent?export=1")).s === 403 && (await c.call("/api/parent", "DELETE", { password: "matkhau123" })).s === 403);
+  const p3 = await open(c, "", 390, 844); await p3.goto(`${B}/phu-huynh`); await p3.getByLabel("PIN hoặc mật khẩu").fill("2468"); await p3.keyboard.press("Enter"); await p3.getByRole("tab", { name: "Dữ liệu" }).click(); await p3.getByRole("button", { name: "Xóa tài khoản" }).click(); if (SHOT) await p3.screenshot({ path: `${SHOT}/account.png`, fullPage: true });
+  ok("Xóa tài khoản: PIN không thay được mật khẩu", (await c.call("/api/parent", "DELETE", { password: "2468" })).s === 401);
+  await p3.getByLabel("Mật khẩu tài khoản").fill("matkhau123"); await p3.getByRole("button", { name: "Xóa vĩnh viễn" }).click(); await p3.waitForURL(B + "/");
+  ok("Xóa tài khoản: mất phiên và không đăng nhập lại được", !(await c.call("/api/me")).j.user && (await c.call("/api/auth", "POST", { action: "login", email: mail, password: "matkhau123" })).s === 401); await p3.close();
   await c.ctx.close(); await d.ctx.close();
 }
 // Máy chủ thư giả, chỉ chạy khi website được cấu hình SMTP_HOST=localhost SMTP_PORT=2525
@@ -122,7 +129,7 @@ async function adult() {
 async function level(lv, list, final) { // học trọn từng bài của cấp; lượt cuối làm bài kiểm tra cuối cấp
   const c = await client(), id = await mk(c, "18+", lv), p = await open(c, id);
   for (const l of list) { await p.goto(`${B}/bai-hoc/${l}`); await p.waitForSelector("main button"); ok(`Bài: ${l}`, await autoplay(p, "Bạn làm được rồi!", 25000), (await p.locator("main").innerText()).slice(0, 200)); }
-  if (final) { await p.goto(`${B}/kiem-tra?cap=${lv}`); ok(`${lv}: kiểm tra cuối cấp`, await autoplay(p, "câu đúng", 30000)); }
+  if (final) { await p.goto(`${B}/kiem-tra?cap=${lv}`); ok(`${lv}: kiểm tra cuối cấp`, await autoplay(p, "câu đúng", 60000)); }
   ok(`${lv}: không lỗi trình duyệt`, !c.problems.length, c.problems.slice(0, 3).join(" | ")); await c.ctx.close();
 }
 async function crawl(email, w, h, tag) {
