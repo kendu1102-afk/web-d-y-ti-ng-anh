@@ -58,7 +58,16 @@ size: [380, 620], pelvis: [188, 350], neck: [188, 240], top: [188, 12],
   split: true,
   extra: [{ a: [105, 190], b: [30, 305], r: 22, sway: 4, speed: 1.8, of: "head" }, { a: [275, 190], b: [348, 305], r: 22, sway: 4, speed: 2.1, of: "head" }],
 };
-export const RIGS = { hero, fox, princess, robot, bear, bunny, doll } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
+const shero: Rig = {
+size: [426, 620], pelvis: [212, 355], neck: [212, 203], top: [212, 8],
+  arms: { l: [[150, 246], [102, 276], [50, 302]], r: [[275, 246], [324, 276], [376, 302]] },
+  legs: { l: [[170, 385], [155, 480], [135, 590]], r: [[254, 385], [272, 480], [292, 590]] },
+  eyes: { at: [[175, 130], [245, 130]], rx: 22, ry: 19 }, mouth: { at: [212, 172], rx: 21, ry: 14 }, body: { half: 52, arm: 20 },
+  jaw: [[[130, 130], [290, 130], 25], [[125, 175], [290, 175], 18]],
+  split: true,
+  extra: [{ a: [150, 270], b: [85, 470], r: 40, sway: 4, speed: 2.2, of: "torso" }, { a: [275, 270], b: [380, 470], r: 40, sway: 4, speed: 2.4, of: "torso" }],
+};
+export const RIGS = { hero, fox, princess, robot, bear, bunny, doll, shero } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
 /** Chỉ bật nhân vật cử động khi đủ cả 12. */
 export const MOVING = Object.keys(RIGS).length === 12;
 
