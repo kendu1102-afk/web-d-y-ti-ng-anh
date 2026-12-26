@@ -103,6 +103,8 @@ size: [364, 620], pelvis: [181, 320], neck: [181, 178], top: [181, 40],
 export const RIGS = { hero, fox, princess, robot, bear, bunny, doll, shero, prince, fairy, astro, aodai } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
 
 /** Mốc may đo của từng bộ quần áo trong public/art/cloth. */
-export const CLOTHS: Record<string, Cloth> = {};
+export const CLOTHS: Record<string, Cloth> = {
+  shirt: { size: [403, 372], neck: [201, 33], arm: [103, 75], cuff: [12, 87], thick: 48, half: 108, waist: 252, hem: 357, reach: 0.42, drop: 0.1 },
+};
 /** Chỉ bật nhân vật cử động khi đủ 12 nhân vật và 10 bộ quần áo. */
 export const MOVING = Object.keys(RIGS).length === 12 && Object.keys(CLOTHS).length === 10;
