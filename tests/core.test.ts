@@ -18,6 +18,10 @@ describe("hình minh họa", () => {
     const words = new Set(lessons.flatMap((l) => (l.data as Lesson).words.flatMap((w) => [w.en, w.anim ?? ""])));
     for (const [word, [file, by, url, license]] of Object.entries(PHOTOS)) { expect(existsSync(`public/photo/${file}.webp`), word).toBe(true); expect(words.has(word), word).toBe(true); expect(by, word).not.toBe(""); expect(url).toMatch(/^https:/); expect(["Unsplash", "CC BY 2.0"]).toContain(license); }
   });
+  it("mọi từ Pre-A1 và A1 đều có ảnh thật, trừ màu và số đếm được", () => {
+    const bare = lessons.filter((l) => l.level === "pre-a1" || l.level === "a1").flatMap((l) => (l.data as Lesson).words).filter((w) => !w.color && !w.num && !PHOTOS[w.en] && !(w.anim && PHOTOS[w.anim]));
+    expect(bare.map((w) => w.en)).toEqual([]);
+  });
   it("mỗi ảnh đồ sưu tập có tệp và thuộc một món có thật", () => {
     const e = new Set([...SETS.flatMap((s) => s.pieces), ...Object.values(BLUEPRINTS).flat().flatMap((b) => [b, ...b.parts])].map((x) => x.e));
     for (const [k, [file, by, url]] of Object.entries(ITEM_PHOTOS)) { expect(e.has(k), k).toBe(true); expect(existsSync(`public/photo/${file}.webp`), k).toBe(true); expect(by, k).not.toBe(""); expect(url).toMatch(/^https:/); }
