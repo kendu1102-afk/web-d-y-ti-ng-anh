@@ -1,4 +1,5 @@
 "use client";
+import { QuestHere } from "@/components/house";
 import { useMemo, useState } from "react";
 import { shuffle, useApp } from "@/lib/client";
 import { MINIMAL_PAIRS, PHONEMES, SPEECH_FLOW, STRESS } from "@/content/extra";
@@ -8,7 +9,7 @@ import { Note, Page, RepeatBox, Speak, VoiceNotice } from "@/components/ui";
 const TABS = [["ipa", "Bảng âm IPA"], ["pairs", "Cặp âm dễ nhầm"], ["stress", "Trọng âm từ"], ["flow", "Nhịp câu, nối âm, ngữ điệu"], ["shadow", "Nói đuổi (shadowing)"]] as const;
 export default function Pronunciation() {
   const { t, settings, save } = useApp(); const [tab, setTab] = useState<string>("ipa"); const [p, setP] = useState(PHONEMES[0]); const [sh, setSh] = useState(0);
-  return <Page title={t("Phòng luyện phát âm", "Pronunciation room")} sub={t("Mục tiêu là nói rõ, dễ hiểu, không cần giống hệt người bản xứ.", "Aim for clear, easy-to-understand speech.")}><VoiceNotice />
+  return <Page title={t("Phòng luyện phát âm", "Pronunciation room")} sub={t("Mục tiêu là nói rõ, dễ hiểu, không cần giống hệt người bản xứ.", "Aim for clear, easy-to-understand speech.")}><QuestHere skills={["pronunciation"]} /><VoiceNotice />
     <Note>Website chưa kết nối dịch vụ chấm phát âm chuyên dụng nên không hiển thị điểm. Bạn nghe mẫu, ghi âm và tự đối chiếu. Giọng mẫu do trình duyệt đọc; máy không đọc được âm lẻ nên mỗi âm được minh họa bằng từ.</Note>
     <div className="flex flex-wrap items-center gap-2" role="tablist">{TABS.map(([k, v]) => <button role="tab" key={k} aria-selected={tab === k} aria-pressed={tab === k} className="opt !min-h-12 !py-2" onClick={() => setTab(k)}>{v}</button>)}<label className="ml-auto flex items-center gap-2 font-semibold">Giọng<select className="field !w-auto" value={settings.accent} onChange={(e) => save({ accent: e.target.value as any })}><option value="en-US">Mỹ</option><option value="en-GB">Anh</option></select></label></div>
     {tab === "ipa" && <div className="grid gap-5 lg:grid-cols-2"><div className="space-y-4">{([["vowel", "Nguyên âm đơn"], ["diphthong", "Nguyên âm đôi"], ["consonant", "Phụ âm"]] as const).map(([k, n]) => <section key={k}><h2 className="mb-2 font-bold">{n}</h2><div className="flex flex-wrap gap-2">{PHONEMES.filter((x) => x.type === k).map((x) => <button key={x.ipa} aria-pressed={p === x} onClick={() => setP(x)} aria-label={`Âm ${x.ipa}, ví dụ ${x.words}`} className="opt relative !min-h-12 min-w-14 !p-2 !text-center text-xl">{x.ipa}{x.hard && <span className="absolute right-1 top-1 size-2 rounded-full bg-brand" aria-hidden />}</button>)}</div></section>)}<p className="text-sm text-muted">Chấm tròn: âm người Việt thường gặp khó khăn.</p></div>

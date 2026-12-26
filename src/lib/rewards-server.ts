@@ -26,7 +26,7 @@ export async function syncRewards(learner: string): Promise<Earned[]> {
   return out?.list ?? [];
 }
 
-/** Thưởng nhỏ khi chơi trò chơi hoặc học lại bài cũ, có trần mỗi ngày để không cày xu. */
+/** Thưởng nhỏ khi chơi trò chơi, có trần mỗi ngày để không cày xu. */
 export async function rewardPlay(learner: string): Promise<Earned[]> {
   return q<Earned>(
     `with e as (insert into earnings(learner_id,kind,ref,amount)
@@ -58,4 +58,14 @@ const TRAIT = ["Dũng Cảm", "Vui Tính", "Chăm Chỉ", "Tò Mò", "Nhanh Nh�
 export function alias(id: string) {
   const h = Buffer.from(sha256("xep-hang:" + id), "hex");
   return `${ANIMAL[h[0] % ANIMAL.length]} ${TRAIT[h[1] % TRAIT.length]} ${10 + (h.readUInt16BE(2) % 90)}`;
+}
+
+export const ownedSet = async (learner: string) => new Set((await q<{ item: string }>("select item from owned where learner_id=$1", [learner])).map((x) => x.item));
+/** Trao món đồ và xu của một bài thi. Mỗi bài chỉ trao một lần; làm lại không có gì thêm. */
+export async function rewardQuest(learner: string, id: string): Promise<Earned[]> {
+  return q<Earned>(
+    `with o as (insert into owned(learner_id,item) values($1,$2) on conflict do nothing returning item),
+     e as (insert into earnings(learner_id,kind,ref,amount) select $1,'quest',item,$3 from o on conflict do nothing returning kind, ref, amount),
+     u as (update learners set coins = coins + (select coalesce(sum(amount),0) from e)::int where id=$1)
+     select * from e`, [learner, id, PAY.quest]);
 }

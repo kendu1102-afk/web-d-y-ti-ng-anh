@@ -1,10 +1,12 @@
 /** Danh mục phần thưởng và phép tính thuần, dùng chung cho máy chủ và trình duyệt. */
+import { HOUSE_LEVELS, upId } from "./house";
+
 export type Slot = "hat" | "face" | "body" | "back" | "hand";
 export type Wear = Partial<Record<Exclude<Slot, "hat">, string>>;
 /** draw = hình vẽ riêng trong Buddy; không có thì dùng hình emoji e. gift = chỉ nhận khi hoàn thành bộ sưu tập hoặc ngôi nhà. */
 export type Outfit = { id: string; name: string; slot: Slot; e: string; price: number; draw?: "cape" | "gown" | "suit" | "jetpack" | "tail"; color?: string; gift?: string };
 
-export const PAY = { lesson: 10, perfect: 10, item: 30, chest: 5, play: 2 } as const;
+export const PAY = { lesson: 10, perfect: 10, item: 30, chest: 5, play: 2, quest: 10 } as const;
 export const PLAYS_PER_DAY = 10;
 export type Earned = { kind: keyof typeof PAY; ref: string; amount: number };
 
@@ -64,7 +66,9 @@ export function assemble(region: string, n: number) {
   return { items, extra: left };
 }
 
-export const PIECES = new Map<string, Piece>([...SETS.flatMap((s) => s.pieces), ...HOUSE].map((p) => [p.id, p]));
+/** Mua bằng xu để lên cấp nhà. Đồ đạc của từng cấp không bán, phải làm bài thi mới có. */
+export const UPGRADES: Piece[] = HOUSE_LEVELS.slice(1).map((l) => ({ id: upId(l.n), name: `Nâng cấp lên ${l.name}`, e: "🏡", price: l.up }));
+export const PIECES = new Map<string, Piece>([...SETS.flatMap((s) => s.pieces), ...HOUSE, ...UPGRADES].map((p) => [p.id, p]));
 export const OUTFIT = new Map(OUTFITS.map((x) => [x.id, x]));
 /** Quà nhận được khi đã đủ bộ. */
 export function giftsFor(owned: Set<string>) {

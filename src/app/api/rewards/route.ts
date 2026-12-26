@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { q } from "@/lib/db";
 import { OUTFIT, PIECES } from "@/lib/rewards";
-import { grantGifts, rewardState, syncRewards } from "@/lib/rewards-server";
+import { levelOf, upBlocked } from "@/lib/house";
+import { grantGifts, ownedSet, rewardState, syncRewards } from "@/lib/rewards-server";
 import { body, HttpError, ownLearner, requireUser, route } from "@/lib/server";
 
 export const GET = route(async (req) => {
@@ -34,6 +35,7 @@ export const POST = route(async (req) => {
   if (!(outfit && !outfit.gift) && !(piece && b.action === "buy")) throw new HttpError(400, "Món đồ không hợp lệ.");
   if (await has(b.item)) throw new HttpError(409, "Con đã có món này rồi.");
   if (piece?.needs && !(await has(piece.needs))) throw new HttpError(400, `Cần có "${PIECES.get(piece.needs)!.name}" trước.`);
+  if (b.item.endsWith("-up")) { const why = upBlocked(levelOf(b.item), await ownedSet(l.id)); if (why) throw new HttpError(400, why); }
   // Một câu lệnh duy nhất cho mỗi giao dịch. Bấm hai lần cùng lúc thì khóa chính chặn và hoàn tác lần sau.
   const dup = (e: any) => { if (e?.code === "23505") throw new HttpError(409, "Con đã có món này rồi."); throw e; };
   if (b.action === "pick") {

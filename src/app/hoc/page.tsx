@@ -6,7 +6,8 @@ import { badges, dueWords, estimateWeeks, GOALS, nextLesson, remembered, skillSt
 import { LEVEL_INFO } from "@/content/levels";
 import { Buddy, Pic, Scene, WordArt } from "@/components/art";
 import { WeekChart } from "@/components/charts";
-import { Coins, HouseCard } from "@/components/rewards";
+import { HouseCard } from "@/components/house";
+import { Coins } from "@/components/rewards";
 import { Bar, Loading, VoiceNotice } from "@/components/ui";
 
 const QUICK: Record<string, [string, string, string]> = { play: ["/tro-choi", "🎲", "Chơi một ván"], story: ["/truyen", "📚", "Nghe một truyện"], talk: ["/giao-vien", "💬", "Luyện hội thoại"], structured: ["/lo-trinh", "🪜", "Xem lộ trình"] };

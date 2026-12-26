@@ -2,7 +2,9 @@ import { z } from "zod";
 import { q } from "@/lib/db";
 import { newId } from "@/lib/password";
 import type { Earned } from "@/lib/rewards";
-import { rewardPlay, syncRewards } from "@/lib/rewards-server";
+import { FURNITURE, itemBlocked, QUEST_PASS } from "@/lib/house";
+import { QUEST } from "@/content/quests";
+import { ownedSet, rewardPlay, rewardQuest, syncRewards } from "@/lib/rewards-server";
 import { body, HttpError, ownLearner, requireUser, route } from "@/lib/server";
 import { nextReview, starsFor } from "@/lib/srs";
 
@@ -27,6 +29,7 @@ const schema = z.object({
   result: z.object({ kind: z.enum(["game", "lesson", "test", "exam", "placement", "story", "pronunciation"]), ref: z.string().max(60),
     skill: z.enum(["vocabulary", "grammar", "listening", "reading", "writing", "speaking", "pronunciation"]),
     correct: z.number().int().min(0).max(500), total: z.number().int().min(0).max(500) }).optional(),
+  quest: z.object({ id: z.string().max(40), correct: z.number().int().min(0).max(50) }).optional(),
   words: z.array(z.object({ word: z.string().min(1).max(60), correct: z.boolean() })).max(100).optional(),
 });
 
@@ -45,14 +48,20 @@ export const POST = route(async (req) => {
       `insert into progress(learner_id,lesson_id,stars,best,attempts) values($1,$2,$3,$4,1)
        on conflict(learner_id,lesson_id) do update set stars=greatest(progress.stars,$3), best=greatest(progress.best,$4), attempts=progress.attempts+1, completed_at=now()`,
       [l.id, id, starsFor(correct, total), score]);
-    const got = await syncRewards(l.id);
-    earned.push(...(got.length ? got : await rewardPlay(l.id)));
+    earned.push(...(await syncRewards(l.id))); // học lại bài đã nhận thưởng thì không có thêm xu
   }
   if (b.result) {
     const r = b.result;
     await q("insert into results(id,learner_id,kind,ref,skill,correct,total) values($1,$2,$3,$4,$5,$6,$7)",
       [newId(), l.id, r.kind, r.ref, r.skill, Math.min(r.correct, r.total), r.total]);
     if (r.kind === "game" && r.total > 0) earned.push(...(await rewardPlay(l.id)));
+  }
+  if (b.quest) {
+    const x = QUEST.get(b.quest.id); if (!x || !FURNITURE.has(x.id)) throw new HttpError(404, "Không tìm thấy bài thi.");
+    const own = await ownedSet(l.id), why = own.has(x.id) ? "" : itemBlocked(x.id, own); if (why) throw new HttpError(400, why);
+    const total = x.items.length, correct = Math.min(b.quest.correct, total);
+    await q("insert into results(id,learner_id,kind,ref,skill,correct,total) values($1,$2,'test',$3,$4,$5,$6)", [newId(), l.id, x.id, x.skill, correct, total]);
+    if (correct / total >= QUEST_PASS) earned.push(...(await rewardQuest(l.id, x.id)));
   }
   for (const w of b.words ?? []) {
     const [cur] = await q<{ box: number }>("select box from reviews where learner_id=$1 and word=$2", [l.id, w.word]);

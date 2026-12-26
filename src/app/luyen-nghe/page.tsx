@@ -1,4 +1,5 @@
 "use client";
+import { QuestHere } from "@/components/house";
 import { useMemo, useState } from "react";
 import { norm, shuffle, useApp } from "@/lib/client";
 import { LEVELS } from "@/lib/types";
@@ -6,7 +7,7 @@ import { DialogPlayer } from "@/components/dialog";
 import { Guide, Page, Speak, VoiceNotice } from "@/components/ui";
 export default function Listening() {
   const { items, learner, t, record } = useApp(); const max = Math.max(1, LEVELS.indexOf(learner!.level)); const ls = items("lesson").filter((l) => LEVELS.indexOf(l.level) <= max); const [tab, setTab] = useState<"watch" | "write">("watch"); const [id, setId] = useState(ls.filter((l) => l.level === learner!.level)[0]?.id ?? ls[0].id); const L = ls.find((l) => l.id === id)!;
-  return <Page title={t("Luyện nghe", "Listening")} sub={t("Nghe hội thoại nhiều lần: lần đầu không phụ đề, lần sau xem lời để kiểm tra.", "Listen first without text, then check.")}><VoiceNotice /><div className="flex gap-2"><button className="opt !min-h-12 !py-2" aria-pressed={tab === "watch"} onClick={() => setTab("watch")}>{t("Nghe hội thoại", "Dialogues")}</button><button className="opt !min-h-12 !py-2" aria-pressed={tab === "write"} onClick={() => setTab("write")}>{t("Nghe và chép lại", "Dictation")}</button></div>
+  return <Page title={t("Luyện nghe", "Listening")} sub={t("Nghe hội thoại nhiều lần: lần đầu không phụ đề, lần sau xem lời để kiểm tra.", "Listen first without text, then check.")}><QuestHere skills={["listening"]} /><VoiceNotice /><div className="flex gap-2"><button className="opt !min-h-12 !py-2" aria-pressed={tab === "watch"} onClick={() => setTab("watch")}>{t("Nghe hội thoại", "Dialogues")}</button><button className="opt !min-h-12 !py-2" aria-pressed={tab === "write"} onClick={() => setTab("write")}>{t("Nghe và chép lại", "Dictation")}</button></div>
     {tab === "watch" ? <><label className="block max-w-md font-semibold">{t("Chọn hội thoại", "Dialogue")}<select className="field mt-1" value={id} onChange={(e) => setId(e.target.value)}>{ls.map((l) => <option key={l.id} value={l.id}>{l.level.toUpperCase()} · {l.data.title}</option>)}</select></label><DialogPlayer key={id} lines={L.data.dialog} scene={L.level === "pre-a1" ? "forest" : "city"} /></> : <Dictation sentences={ls.filter((l) => l.level === learner!.level || l.level === "pre-a1").flatMap((l) => l.data.speaking)} onDone={(c, n) => record({ result: { kind: "test", ref: "chinh-ta", skill: "listening", correct: c, total: n } })} />}</Page>;
 }
 function Dictation({ sentences, onDone }: { sentences: string[]; onDone: (c: number, n: number) => void }) {

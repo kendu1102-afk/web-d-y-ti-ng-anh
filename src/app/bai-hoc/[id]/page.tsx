@@ -9,6 +9,7 @@ import { Buddy, Pic, WordArt } from "@/components/art";
 import { DialogPlayer } from "@/components/dialog";
 import { Runner, wordExercises } from "@/components/runner";
 import { RewardPanel } from "@/components/rewards";
+import { HouseCard } from "@/components/house";
 import type { Earned } from "@/lib/rewards";
 import { Guide, Note, RepeatBox, Speak, Stars, VoiceNotice } from "@/components/ui";
 
@@ -49,7 +50,7 @@ function Lesson({ item }: { item: Item<"lesson"> }) {
       {step === "read" && L.reading && <div className="rise space-y-4"><h2 className="text-3xl font-bold">{t("Đọc hiểu", "Reading")}</h2><div className="card space-y-3"><p className="text-xl leading-relaxed">{L.reading.text}</p><Speak text={L.reading.text} label={t("Đọc cho tôi nghe", "Read to me")} /><details><summary className="cursor-pointer py-2 font-semibold text-teal">{t("Xem bản dịch", "Translation")}</summary><p>{L.reading.vi}</p></details></div><button className="btn btn-main btn-xl w-full" onClick={go}>{t("Đi tiếp", "Continue")} →</button></div>}
       {step === "speak" && <div className="rise space-y-4"><h2 className="text-3xl font-bold">{t("Đến lượt bạn nói", "Your turn to speak")}</h2><RepeatBox key={sp} text={L.speaking[sp]} /><button className="btn btn-main btn-xl w-full" onClick={() => (sp + 1 < L.speaking.length ? setSp(sp + 1) : go())}>{sp + 1 < L.speaking.length ? `${t("Câu tiếp theo", "Next")} (${sp + 1}/${L.speaking.length})` : t("Hoàn thành", "Finish")} →</button></div>}
       {step === "done" && res && <div className="rise space-y-5 text-center"><Buddy who={s.companion} hat={s.hat} wear={s.wear} mood="cheer" size={180} className="mx-auto" /><h2 className="text-4xl font-bold">{t("Bạn làm được rồi!", "You did it!")}</h2><Stars n={starsFor(res.correct, res.total)} size={52} />{!young && s.theme === "adult" && <p className="text-muted">{res.correct}/{res.total} {t("câu đúng ngay lần đầu", "right first time")}</p>}
-        {s.theme === "kid" && earned && <RewardPanel earned={earned} region={L.region} />}
+        {s.theme === "kid" && earned && <><RewardPanel earned={earned} region={L.region} /><HouseCard /></>}
         <div className="card text-left"><h3 className="text-xl font-bold">{t("Hôm nay bạn vừa học được", "Today you learned")}</h3><div className="mt-3 flex flex-wrap gap-2">{list.map((x) => <button key={x.en} onClick={() => say(x.en)} className="opt !grid !min-h-0 place-items-center !p-2 text-sm"><WordArt w={x} size={56} quiet />{x.en}</button>)}</div>{!young && <ul className="mt-3 list-disc pl-5">{L.goals.map((g) => <li key={g}>{g}</li>)}</ul>}{res.wrong.length > 0 && <p className="mt-3 text-muted">{t("Mình sẽ gặp lại các từ này", "We'll review")}: <b>{res.wrong.join(", ")}</b></p>}</div>
         {L.writing && !young && <p><Link className="font-semibold text-teal underline" href={`/doc-viet?bai=${item.id}`}>{t("Viết một đoạn ngắn về chủ đề này", "Write about this topic")}</Link></p>}
         <div className="flex flex-wrap justify-center gap-3"><Link href="/hoc" className="btn btn-soft btn-xl">{t("Nghỉ một chút", "Take a break")}</Link><Link href="/tro-choi" className="btn btn-soft btn-xl">{t("Chơi trò chơi", "Play a game")}</Link>{next && <Link href={`/bai-hoc/${next.id}`} className="btn btn-main btn-xl">{t("Bài tiếp theo", "Next lesson")}</Link>}</div></div>}
