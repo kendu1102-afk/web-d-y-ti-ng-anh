@@ -92,9 +92,17 @@ size: [454, 620], pelvis: [227, 420], neck: [227, 250], top: [227, 8],
   jaw: [[[110, 140], [345, 140], 30]],
   split: true,
 };
-export const RIGS = { hero, fox, princess, robot, bear, bunny, doll, shero, prince, fairy, astro } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
-/** Chỉ bật nhân vật cử động khi đủ cả 12. */
-export const MOVING = Object.keys(RIGS).length === 12;
+const aodai: Rig = {
+size: [364, 620], pelvis: [181, 320], neck: [181, 178], top: [181, 40],
+  arms: { l: [[122, 220], [98, 272], [48, 306]], r: [[241, 220], [265, 272], [316, 306]] },
+  legs: { l: [[155, 500], [150, 550], [153, 600]], r: [[210, 500], [214, 550], [211, 600]] },
+  eyes: { at: [[154, 116], [210, 116]], rx: 19, ry: 14 }, mouth: { at: [181, 146], rx: 16, ry: 9 }, body: { half: 48, arm: 20 }, skirt: { half: 82, y: 527 },
+  jaw: [[[85, 105], [278, 105], 25], [[115, 160], [113, 235], 14], [[248, 160], [250, 235], 14]],
+  split: true, front: true,
+};
+export const RIGS = { hero, fox, princess, robot, bear, bunny, doll, shero, prince, fairy, astro, aodai } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
 
 /** Mốc may đo của từng bộ quần áo trong public/art/cloth. */
 export const CLOTHS: Record<string, Cloth> = {};
+/** Chỉ bật nhân vật cử động khi đủ 12 nhân vật và 10 bộ quần áo. */
+export const MOVING = Object.keys(RIGS).length === 12 && Object.keys(CLOTHS).length === 10;

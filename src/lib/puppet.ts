@@ -14,6 +14,8 @@ export type Rig = {
   jaw?: [P, P, number][];
   /** Tay là lớp ảnh riêng <tên>-arms.webp nằm trên thân (dùng cho nhân vật tóc dài). */
   split?: boolean;
+  /** Tay và áo nằm trước đầu, cho nhân vật đội nón rộng. */
+  front?: boolean;
   /** Vách ngăn: đường gấp khúc đi giữa hai phần nằm sát nhau (má và tay, tay và váy) để chúng không kéo nhau. */
   walls?: P[][];
   /** Phần đung đưa thêm: đuôi, tai, cánh. sway là góc tối đa (độ), of là xương mẹ. */
