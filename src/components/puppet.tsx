@@ -32,7 +32,8 @@ const layer = (key: string, src: string, build: () => Skin): Layer => { let l = 
 function layersOf(who: Companion, cloth?: string): Layer[] {
   const r = RIGS[who], tuck = !!(cloth && CLOTHS[cloth]?.flare && r.skirt), body = layer(who + (tuck ? "-tuck" : ""), `/art/body/${who}.webp`, () => skin(r, tuck)), list = [body];
   if (r.split) list.push(layer(who + "-arms", `/art/body/${who}-arms.webp`, () => armSkin(r)));
-  if (cloth && CLOTHS[cloth]) { list.push(layer(`${who}|${cloth}`, `/art/cloth/${cloth}.webp`, () => tailor(r, CLOTHS[cloth]))); list.push(layer(who + "-head", `/art/body/${who}-head.webp`, () => skin(r))); }
+  if (cloth && CLOTHS[cloth]) { list.push(layer(`${who}|${cloth}`, `/art/cloth/${cloth}.webp`, () => tailor(r, CLOTHS[cloth]))); }
+  if (list.length > 1) list.push(layer(who + "-head", `/art/body/${who}-head.webp`, () => skin(r)));
   return list;
 }
 

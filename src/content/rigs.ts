@@ -33,7 +33,14 @@ size: [420, 620], pelvis: [209, 385], neck: [209, 262], top: [209, 32],
   jaw: [[[95, 150], [325, 150], 30]],
   extra: [{ a: [250, 55], b: [270, 12], r: 8, sway: 5, speed: 3, of: "head" }],
 };
-export const RIGS = { hero, fox, princess, robot } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
+const bear: Rig = {
+size: [428, 620], pelvis: [212, 415], neck: [212, 230], top: [212, 24],
+  arms: { l: [[143, 262], [95, 305], [42, 345]], r: [[281, 262], [330, 305], [384, 345]] },
+  legs: { l: [[165, 430], [158, 500], [145, 590]], r: [[262, 430], [268, 500], [280, 590]] },
+  eyes: { at: [[164, 131], [257, 131]], rx: 21, ry: 18 }, mouth: { at: [212, 192], rx: 24, ry: 13 }, body: { half: 82, arm: 33 },
+  split: true,
+};
+export const RIGS = { hero, fox, princess, robot, bear } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
 /** Chỉ bật nhân vật cử động khi đủ cả 12. */
 export const MOVING = Object.keys(RIGS).length === 12;
 
