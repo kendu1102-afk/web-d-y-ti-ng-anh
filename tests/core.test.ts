@@ -10,7 +10,7 @@ import { ITEM_PHOTOS, PHOTOS } from "@/content/photos";
 import { emojiFile } from "@/lib/emoji";
 import { assemble, BLUEPRINTS, giftsFor, HOUSE, OUTFITS, PIECES, SETS } from "@/lib/rewards";
 import { COMPANIONS, type Lesson } from "@/lib/types";
-import { MOVING, RIGS } from "@/content/rigs";
+import { CLOTHS, RIGS } from "@/content/rigs";
 import { ALL_CARDS, DECKS, shuffled } from "@/content/toddler";
 import { TODDLER_PHOTOS } from "@/content/photos-be";
 import { bonesAt, deform, pose, skin, tailor, type Cloth } from "@/lib/puppet";
@@ -34,8 +34,8 @@ describe("hình minh họa", () => {
     const art = (p: string) => expect(existsSync(`public/art/${p}.webp`), p).toBe(true);
     for (const o of OUTFITS) if (o.slot !== "hat") art(`item/${o.slot}-${o.id.slice(2)}`);
     for (const h of ["tophat", "cap", "straw", "grad", "crown", "helmet", "ribbon", "flower", "racer"]) art(`item/hat-${h}`);
-    for (const w of COMPANIONS) if (!MOVING) art(`avatar/${w}`);
-    for (const w of COMPANIONS.filter((w) => RIGS[w])) { art(`body/${w}`); expect(RIGS[w].eyes.at, w).toHaveLength(2); }
+    for (const o of OUTFITS) if (o.slot === "body") { art(`cloth/${o.id.slice(2)}`); expect(CLOTHS[o.id.slice(2)], o.id).toBeTruthy(); }
+    for (const w of COMPANIONS) { art(`body/${w}`); expect(RIGS[w].eyes.at, w).toHaveLength(2); }
     for (const h of HOUSE) { art(`house/${h.id.slice(2)}`); art(`house/i-${h.id.slice(2)}`); }
     art("map");
     for (const s of ["forest", "river", "farm", "city", "home", "market", "station", "school", "airport", "sky"]) art(`scene/${s}`);
@@ -44,7 +44,7 @@ describe("hình minh họa", () => {
 
 describe("nhân vật cử động", () => {
   it("tay chân thật sự di chuyển, không điểm nào bay khỏi khung", () => {
-    for (const w of COMPANIONS.filter((w) => RIGS[w])) {
+    for (const w of COMPANIONS) {
       const r = RIGS[w], s = skin(r), a = new Float32Array(s.rest.length), b = new Float32Array(s.rest.length), H = r.size[1];
       for (const m of ["happy", "cheer", "talking", "thinking", "surprised", "wave"] as const) {
         const at = (t: number, out: Float32Array) => { const p = pose(m, t); deform(r, s, p, bonesAt(r, p), out); };

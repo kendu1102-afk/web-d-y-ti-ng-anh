@@ -50,7 +50,7 @@ function anchor(slot: Slot, src: string, r: Rig): { bone: number; at: P; size: n
   if (slot === "hat") return /ribbon|flower/.test(src) ? { bone: 1, at: [r.top[0] + head * 0.3, r.top[1] + head * 0.17], size: head * 0.42 } : { bone: 1, at: [r.top[0], r.top[1] + head * (/crown|tophat/.test(src) ? -0.06 : 0.08)], size: hatW };
   if (slot === "face") { const [a, b] = r.eyes.at; return { bone: 1, at: between(a, b, 0.5), size: Math.abs(b[0] - a[0]) * 2.05 }; }
   if (slot === "back") return { bone: 0, at: between(r.neck, r.pelvis, /wings/.test(src) ? 0.2 : 0.75), size: S * (/wings/.test(src) ? 3.6 : /cape/.test(src) ? 2.5 : 2.1) };
-  const [, e, h] = r.arms.l; return { bone: 3, at: /balloon|kite/.test(src) ? [h[0], h[1] - head * 0.62] : /wand|bouquet|icecream/.test(src) ? [h[0], h[1] - head * 0.2] : between(e, h, 1.15), size: head * (/balloon|kite/.test(src) ? 1.3 : 0.62), turn: 1 };
+  const [, e, h] = r.arms.l; return { bone: 3, at: /balloon|kite/.test(src) ? [h[0] - head * 0.42, h[1] - head * 0.62] : /wand|bouquet|icecream/.test(src) ? [h[0], h[1] - head * 0.2] : between(e, h, 1.15), size: head * (/balloon|kite/.test(src) ? 1.1 : 0.62), turn: 1 };
 }
 
 /** Nhân vật toàn thân cử động liên tục. Máy không có WebGL thì hiện ảnh đứng yên. */

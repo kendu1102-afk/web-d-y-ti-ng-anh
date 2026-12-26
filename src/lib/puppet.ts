@@ -117,7 +117,9 @@ function sew(parts: { s: Skin; keep: (x: number, y: number) => boolean }[], [W, 
 }
 /** May áo vào người: thân áo bám thân; tay áo là mảnh riêng luồn dưới thân áo, bám cánh tay và gập cùng khuỷu. */
 export function tailor(r: Rig, c: Cloth): Skin {
-  const hold = grip(r), wide = (r.body.half * 1.12) / c.half, feet = Math.max(r.legs.l[2][1], r.legs.r[2][1]), own = c.flare ? r.skirt : undefined, end = Math.max(r.pelvis[1] + (feet - r.pelvis[1]) * c.drop, own ? own.y + 6 : 0), loose = own ? Math.max(1, (own.half * 1.08) / (c.flare! * wide)) : 1, top = r.neck[1] - 2, belt = mix(r.neck[1], r.pelvis[1], 0.78);
+  const hold = grip(r), wide = (r.body.half * 1.12) / c.half, feet = Math.max(r.legs.l[2][1], r.legs.r[2][1]), own = c.flare ? r.skirt : undefined, end = Math.max(r.pelvis[1] + (feet - r.pelvis[1]) * c.drop, own ? own.y + 6 : 0), top = r.neck[1] - 2, belt = mix(r.neck[1], r.pelvis[1], 0.78), hemHalf = (c.flare ?? c.half) * wide,
+    // Gấu váy không hẹp hơn váy sẵn có, cũng không xòe quá chiều dài của váy ở nhân vật lùn mập.
+    loose = c.flare ? Math.max(Math.min(hemHalf, Math.max((end - belt) * 1.12, r.body.half * 1.3)), own ? own.half * 1.08 : 0) / hemHalf : 1;
   const extra = (r.extra ?? []).map((_, k) => 10 + k), legs = [6, 7, 8, 9], arm0 = Math.abs(c.arm[0] - c.neck[0]), arm1 = Math.abs(c.cuff[0] - c.neck[0]), out = (x: number) => Math.abs(x - c.neck[0]);
   const onBody = (x: number, y: number): P => { const ty = y < c.waist ? mix(top, belt, (y - c.neck[1]) / (c.waist - c.neck[1])) : mix(belt, end, (y - c.waist) / Math.max(1, c.hem - c.waist)); return [mix(r.neck[0], r.pelvis[0], clamp((ty - top) / (r.pelvis[1] - top))) + (x - c.neck[0]) * wide * mix(1, loose, Math.sqrt(clamp((y - c.waist) / Math.max(1, c.hem - c.waist)))), ty]; };
   const onArm = (x: number, y: number): P => {

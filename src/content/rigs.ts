@@ -104,6 +104,9 @@ export const RIGS = { hero, fox, princess, robot, bear, bunny, doll, shero, prin
 
 /** Mốc may đo của từng bộ quần áo trong public/art/cloth. */
 export const CLOTHS: Record<string, Cloth> = {
+  vest: { size: [694, 365], neck: [347, 38], arm: [219, 86], cuff: [11, 85], thick: 53, half: 128, waist: 264, hem: 355, reach: 0.95, drop: 0.14 },
+  gown: { size: [458, 493], neck: [228, 30], arm: [172, 42], cuff: [128, 42], thick: 34, half: 56, waist: 138, hem: 484, reach: 0.33, drop: 0.86, flare: 206 },
+  suit: { size: [707, 364], neck: [354, 37], arm: [234, 73], cuff: [11, 67], thick: 49, half: 120, waist: 264, hem: 354, reach: 0.95, drop: 0.14 },
   tie: { size: [640, 366], neck: [319, 55], arm: [214, 89], cuff: [11, 117], thick: 47, half: 106, waist: 228, hem: 351, reach: 0.95, drop: 0.16 },
   coat: { size: [592, 366], neck: [295, 57], arm: [181, 124], cuff: [11, 132], thick: 46, half: 114, waist: 252, hem: 355, reach: 0.95, drop: 0.2 },
   karate: { size: [565, 342], neck: [281, 27], arm: [187, 86], cuff: [11, 91], thick: 45, half: 93, waist: 204, hem: 310, reach: 0.92, drop: 0.25 },
@@ -112,5 +115,3 @@ export const CLOTHS: Record<string, Cloth> = {
   dress: { size: [456, 372], neck: [228, 24], arm: [157, 45], cuff: [111, 53], thick: 30, half: 70, waist: 141, hem: 357, reach: 0.38, drop: 0.62, flare: 149 },
   shirt: { size: [403, 372], neck: [201, 33], arm: [103, 75], cuff: [12, 87], thick: 48, half: 108, waist: 252, hem: 357, reach: 0.42, drop: 0.1 },
 };
-/** Chỉ bật nhân vật cử động khi đủ 12 nhân vật và 10 bộ quần áo. */
-export const MOVING = Object.keys(RIGS).length === 12 && Object.keys(CLOTHS).length === 10;
