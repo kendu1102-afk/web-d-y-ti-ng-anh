@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { ITEM_PHOTOS, PHOTOS } from "@/content/photos";
+import { MOVING } from "@/content/rigs";
+import { Puppet } from "./puppet";
 import { emojiFile } from "@/lib/emoji";
 import { OUTFIT, type Slot, type Wear } from "@/lib/rewards";
 import type { Companion, Word } from "@/lib/types";
@@ -38,7 +40,7 @@ export function Gear({ slot, v, size = "100%", className = "" }: { slot: Slot; v
 }
 const SPOT: Record<Slot, string> = { hat: "-right-[5%] -top-[5%]", face: "-left-[5%] -top-[5%]", back: "-left-[5%] top-[33%]", body: "-bottom-[5%] -left-[5%]", hand: "-bottom-[5%] -right-[5%]" };
 /** Chân dung nhân vật đồng hành. Món đồ đang mặc hiện thành huy hiệu quanh khung; tâm trạng hiện bằng chuyển động và viền. */
-export function Buddy({ who = "fox", mood = "happy", size = 140, hat, wear, label, className = "" }: { who?: BuddyId; mood?: Mood; size?: number | string; hat?: string; wear?: Wear; label?: string; className?: string }) {
+function Portrait({ who = "fox", mood = "happy", size = 140, hat, wear, label, className = "" }: { who?: BuddyId; mood?: Mood; size?: number | string; hat?: string; wear?: Wear; label?: string; className?: string }) {
   const on = (Object.keys(SPOT) as Slot[]).map((k) => [k, (k === "hat" ? hat : wear?.[k]) ?? ""] as const).filter(([k, v]) => gear(k, v));
   return (
     <span className={`relative block ${mood === "cheer" ? "hop" : ""} ${className}`} style={{ width: size, maxWidth: "100%" }}>
@@ -48,6 +50,13 @@ export function Buddy({ who = "fox", mood = "happy", size = 140, hat, wear, labe
       {(mood === "thinking" || mood === "surprised") && !on.some(([k]) => k === "hat") && <span className="pop absolute -right-[5%] -top-[5%] w-[32%]"><Pic e={mood === "thinking" ? "🤔" : "😮"} size="100%" /></span>}
     </span>
   );
+}
+
+/** Nhân vật đồng hành toàn thân, cử động theo tâm trạng và mặc đồ bé đã chọn. */
+export function Buddy({ who = "fox", mood = "happy", size = 140, hat, wear, label, className = "" }: { who?: BuddyId; mood?: Mood; size?: number | string; hat?: string; wear?: Wear; label?: string; className?: string }) {
+  if (!MOVING) return <Portrait {...{ who, mood, size, hat, wear, label, className }} />;
+  const worn = (["back", "body", "face", "hat", "hand"] as Slot[]).flatMap((slot) => { const f = gear(slot, (slot === "hat" ? hat : wear?.[slot]) ?? ""); return f ? [{ slot, src: `/art/item/${f}.webp` }] : []; });
+  return <span role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true} className={`block ${className}`} style={{ width: size, maxWidth: "100%" }}><Puppet who={who} move={mood} worn={worn} /></span>;
 }
 
 /** Ảnh thật của một từ hoặc hành động (nguồn và tác giả ở trang /nguon-anh). */

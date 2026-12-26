@@ -27,7 +27,7 @@ export default function Dashboard() {
 
   if (kid) return (
     <div className="mx-auto max-w-4xl space-y-5 px-4 py-5">
-      <Scene name="river" label="Bạn đồng hành chào bạn"><button className="w-[30%] max-w-52" aria-label="Nghe lời chào" onClick={() => say(`Hello! Let's learn English!`)}><Buddy who={s.companion} hat={s.hat} wear={s.wear} mood="happy" size="100%" /></button></Scene>
+      <Scene name="river" label="Bạn đồng hành chào bạn"><button className="w-[42%]" aria-label="Nghe lời chào" onClick={() => say(`Hello! Let's learn English!`)}><Buddy who={s.companion} hat={s.hat} wear={s.wear} mood="happy" size="100%" /></button></Scene>
       <div className="flex flex-wrap justify-center gap-3"><Link href="/nhan-vat" className="btn btn-soft"><Pic e="🦸" size={28} />{t("Đổi nhân vật", "Change companion")}</Link><Link href="/cua-hang" className="btn btn-soft"><Pic e="👕" size={28} />{t("Thay quần áo", "Dress up")}</Link></div>
       <div className="text-center"><h1 className="text-3xl font-bold md:text-4xl">{t(`Chào ${learner.nickname}!`, `Hello, ${learner.nickname}!`)}</h1>
         <Link href={href} className="btn btn-main btn-xl mt-4 !min-h-20 w-full max-w-md !text-2xl"><Pic e="🚀" size={40} />{t("Bắt đầu khám phá", "Start exploring")}</Link>
