@@ -30,8 +30,8 @@ const made = new Map<string, Layer>();
 const layer = (key: string, src: string, build: () => Skin): Layer => { let l = made.get(key); if (!l) { const k = build(); l = { ...k, out: new Float32Array(k.rest.length), src }; made.set(key, l); } return l; };
 /** Các lớp vẽ theo thứ tự: thân, tay, quần áo, rồi đầu đè lên cổ áo. */
 function layersOf(who: Companion, cloth?: string): Layer[] {
-  const r = RIGS[who], tuck = !!(cloth && CLOTHS[cloth]?.flare && r.skirt), body = layer(who + (tuck ? "-tuck" : ""), `/art/body/${who}.webp`, () => skin(r, tuck)), list = [body];
-  if (r.split) list.push(layer(who + "-arms", `/art/body/${who}-arms.webp`, () => armSkin(r)));
+  const r = RIGS[who], tuck = !!(cloth && CLOTHS[cloth]?.flare && r.skirt), bare = cloth && r.bare ? "-bare" : "", body = layer(who + (tuck ? "-tuck" : "") + bare, `/art/body/${who}${bare}.webp`, () => skin(r, tuck)), list = [body];
+  if (r.split) list.push(layer(who + "-arms" + bare, `/art/body/${who}-arms${bare}.webp`, () => armSkin(r)));
   if (cloth && CLOTHS[cloth]) { list.push(layer(`${who}|${cloth}`, `/art/cloth/${cloth}.webp`, () => tailor(r, CLOTHS[cloth]))); }
   if (list.length > 1) list.splice(r.front ? 1 : list.length, 0, layer(who + "-head", `/art/body/${who}-head.webp`, () => skin(r)));
   return list;

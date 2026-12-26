@@ -2,13 +2,6 @@ import type { Cloth, Rig } from "@/lib/puppet";
 import type { Companion } from "@/lib/types";
 
 /** Vị trí khớp của từng nhân vật, tính bằng điểm ảnh của public/art/body/<tên>.webp. */
-const hero: Rig = {
-  size: [483, 620], pelvis: [242, 390], neck: [242, 238], top: [242, 12],
-  arms: { l: [[185, 252], [112, 228], [50, 205]], r: [[299, 252], [372, 228], [430, 205]] },
-  legs: { l: [[212, 405], [180, 505], [160, 600]], r: [[272, 405], [302, 505], [322, 600]] },
-  eyes: { at: [[200, 162], [283, 162]], rx: 26, ry: 24 }, mouth: { at: [242, 206], rx: 26, ry: 20 }, body: { half: 62, arm: 21 },
-  extra: [{ a: [170, 280], b: [70, 470], r: 45, sway: 4, speed: 2.2, of: "torso" }, { a: [314, 280], b: [414, 470], r: 45, sway: 4, speed: 2.4, of: "torso" }],
-};
 const fox: Rig = {
   size: [443, 620], pelvis: [210, 460], neck: [212, 268], top: [215, 68],
   arms: { l: [[148, 305], [98, 270], [55, 238]], r: [[278, 305], [328, 270], [388, 238]] },
@@ -92,12 +85,21 @@ size: [364, 620], pelvis: [181, 320], neck: [181, 178], top: [181, 40],
   split: true, front: true,
 };
 const fairy: Rig = {
+  bare: true,
 size: [373, 620], pelvis: [184, 340], neck: [184, 160], top: [184, 8],
   arms: { l: [[130, 198], [84, 256], [30, 312]], r: [[239, 198], [285, 256], [341, 312]] },
   legs: { l: [[153, 370], [151, 480], [140, 600]], r: [[217, 370], [220, 480], [232, 600]] },
   eyes: { at: [[157, 97], [210, 97]], rx: 18, ry: 17 }, mouth: { at: [184, 129], rx: 18, ry: 11 }, body: { half: 54, arm: 20 },
   jaw: [[[128, 105], [242, 105], 20], [[105, 60], [100, 210], 18], [[262, 60], [268, 205], 14]],
   split: true,
+};
+const hero: Rig = {
+  bare: true,
+size: [414, 620], pelvis: [206, 415], neck: [206, 248], top: [206, 10],
+  arms: { l: [[140, 288], [88, 325], [30, 360]], r: [[272, 288], [324, 325], [382, 360]] },
+  legs: { l: [[172, 440], [155, 520], [130, 595]], r: [[242, 440], [259, 520], [284, 595]] },
+  eyes: { at: [[163, 170], [248, 170]], rx: 24, ry: 23 }, mouth: { at: [206, 214], rx: 25, ry: 13 }, body: { half: 66, arm: 21 },
+  jaw: [[[110, 180], [302, 180], 22]],
 };
 export const RIGS = { hero, fox, princess, robot, bear, bunny, doll, shero, prince, fairy, astro, aodai } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
 
