@@ -1,4 +1,4 @@
-import type { Rig } from "@/lib/puppet";
+import type { Cloth, Rig } from "@/lib/puppet";
 import type { Companion } from "@/lib/types";
 
 /** Vị trí khớp của từng nhân vật, tính bằng điểm ảnh của public/art/body/<tên>.webp. */
@@ -6,9 +6,28 @@ const hero: Rig = {
   size: [483, 620], pelvis: [242, 390], neck: [242, 238], top: [242, 12],
   arms: { l: [[185, 252], [112, 228], [50, 205]], r: [[299, 252], [372, 228], [430, 205]] },
   legs: { l: [[212, 405], [180, 505], [160, 600]], r: [[272, 405], [302, 505], [322, 600]] },
-  eyes: { at: [[200, 162], [283, 162]], rx: 26, ry: 24 }, mouth: { at: [242, 206], rx: 26, ry: 20 },
+  eyes: { at: [[200, 162], [283, 162]], rx: 26, ry: 24 }, mouth: { at: [242, 206], rx: 26, ry: 20 }, body: { half: 58, arm: 17 },
   extra: [{ a: [170, 280], b: [70, 470], r: 45, sway: 4, speed: 2.2, of: "torso" }, { a: [314, 280], b: [414, 470], r: 45, sway: 4, speed: 2.4, of: "torso" }],
 };
-export const RIGS = { hero } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
+const fox: Rig = {
+  size: [443, 620], pelvis: [210, 460], neck: [212, 268], top: [215, 68],
+  arms: { l: [[148, 305], [98, 270], [55, 238]], r: [[278, 305], [328, 270], [388, 238]] },
+  legs: { l: [[170, 490], [158, 545], [152, 600]], r: [[255, 490], [268, 545], [290, 600]] },
+  eyes: { at: [[161, 183], [260, 183]], rx: 28, ry: 27 }, mouth: { at: [212, 232], rx: 28, ry: 20 }, body: { half: 78, arm: 24 }, jaw: [[[105, 200], [315, 200], 32]],
+  walls: [[[72, 170], [77, 222], [90, 239], [137, 266]], [[356, 170], [349, 222], [334, 239], [286, 264]]],
+  extra: [{ a: [300, 490], b: [400, 440], r: 45, sway: 9, speed: 3, of: "torso" }, { a: [135, 105], b: [95, 25], r: 18, sway: 3, speed: 1.7, of: "head" }, { a: [285, 105], b: [330, 25], r: 18, sway: 3, speed: 2.1, of: "head" }],
+};
+const princess: Rig = {
+size: [346, 620], pelvis: [172, 285], neck: [172, 160], top: [172, 30],
+  arms: { l: [[118, 195], [85, 250], [45, 292]], r: [[226, 195], [262, 250], [302, 292]] },
+  legs: { l: [[150, 500], [148, 545], [147, 600]], r: [[195, 500], [196, 545], [197, 600]] },
+  eyes: { at: [[147, 109], [196, 109]], rx: 17, ry: 14 }, mouth: { at: [171, 139], rx: 17, ry: 12 }, body: { half: 38, arm: 12 },
+  split: true,
+  extra: [{ a: [172, 290], b: [110, 480], r: 55, sway: 2, speed: 2, of: "torso" }, { a: [172, 290], b: [236, 480], r: 55, sway: 2, speed: 2, of: "torso" }, { a: [95, 110], b: [82, 215], r: 14, sway: 2, speed: 1.7, of: "head" }, { a: [250, 110], b: [262, 215], r: 14, sway: 2, speed: 1.9, of: "head" }],
+};
+export const RIGS = { hero, fox, princess } as Partial<Record<Companion, Rig>> as Record<Companion, Rig>;
 /** Chỉ bật nhân vật cử động khi đủ cả 12. */
 export const MOVING = Object.keys(RIGS).length === 12;
+
+/** Mốc may đo của từng bộ quần áo trong public/art/cloth. */
+export const CLOTHS: Record<string, Cloth> = {};

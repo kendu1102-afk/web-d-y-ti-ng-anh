@@ -6,6 +6,14 @@ export type Rig = {
   /** l, r là bên trái, bên phải của ảnh. Tay: vai, khuỷu, bàn tay. Chân: hông, gối, bàn chân. */
   arms: { l: Limb; r: Limb }; legs: { l: Limb; r: Limb };
   eyes: { at: P[]; rx: number; ry: number }; mouth?: { at: P; rx: number; ry: number };
+  /** Nửa bề ngang thân ở ngực và nửa bề dày cánh tay, để may quần áo vừa người. */
+  body: { half: number; arm: number };
+  /** Bề ngang má, tai hay tóc: đoạn thẳng và nửa bề dày, giữ cho mặt không bị tay kéo theo. */
+  jaw?: [P, P, number][];
+  /** Tay là lớp ảnh riêng <tên>-arms.webp nằm trên thân (dùng cho nhân vật tóc dài). */
+  split?: boolean;
+  /** Vách ngăn: đường gấp khúc đi giữa hai phần nằm sát nhau (má và tay, tay và váy) để chúng không kéo nhau. */
+  walls?: P[][];
   /** Phần đung đưa thêm: đuôi, tai, cánh. sway là góc tối đa (độ), of là xương mẹ. */
   extra?: { a: P; b: P; r: number; sway: number; speed: number; of: "head" | "torso" }[];
 };
@@ -36,25 +44,72 @@ export function pose(move: Move, t: number): Pose {
 /** Độ cao cánh tay trong ảnh gốc, để cùng một tư thế khớp với mọi ảnh. */
 const lift = ([a, b]: Limb) => (Math.atan2(a[1] - b[1], Math.abs(b[0] - a[0])) * 180) / Math.PI;
 
-const dist = (x: number, y: number, a: P, b: P) => { const dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - a[0] - u * dx, y - a[1] - u * dy); };
-export const STEP = 11, USE = 4;
+const foot = (x: number, y: number, a: P, b: P): P => { const dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return [a[0] + u * dx, a[1] + u * dy]; };
+const dist = (x: number, y: number, a: P, b: P) => { const f = foot(x, y, a, b); return Math.hypot(x - f[0], y - f[1]); };
+const turn = (a: P, b: P, c: P) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+const cross = (a: P, b: P, c: P, d: P) => turn(a, b, c) * turn(a, b, d) < 0 && turn(c, d, a) * turn(c, d, b) < 0;
+export const STEP = 8, USE = 4;
 export type Skin = { cols: number; rows: number; rest: Float32Array; uv: Float32Array; idx: Uint16Array; bone: Uint8Array; w: Float32Array };
-/** Lưới tam giác và mức bám của mỗi điểm vào từng xương; chỉ tính một lần cho mỗi nhân vật. */
-export function skin(r: Rig): Skin {
-  const [W, H] = r.size, cols = Math.ceil(W / STEP), rows = Math.ceil(H / STEP), n = (cols + 1) * (rows + 1), S = Math.abs(r.arms.r[0][0] - r.arms.l[0][0]), hd = r.neck[1] - r.top[1];
-  const mid: P = [r.neck[0], r.neck[1] - hd * 0.42];
+/** Hàm tính mức bám của một điểm (tọa độ ảnh nhân vật) vào từng xương, giữ 4 xương gần nhất. */
+function grip(r: Rig) {
+  const S = Math.abs(r.arms.r[0][0] - r.arms.l[0][0]), hd = r.neck[1] - r.top[1], mid: P = [r.neck[0], r.neck[1] - hd * 0.42];
   const bones: [P, P, number][] = [[r.pelvis, [r.neck[0], r.neck[1] + S * 0.25], S * 0.32], [[mid[0], r.neck[1] - hd * 0.18], [mid[0], r.top[1] + hd * 0.35], hd * 0.42],
     ...([r.arms.l, r.arms.r] as Limb[]).flatMap(([a, b, c]): [P, P, number][] => [[[a[0] + (b[0] - a[0]) * 0.3, a[1] + (b[1] - a[1]) * 0.3], b, S * 0.08], [b, [c[0] + (c[0] - b[0]) * 0.4, c[1] + (c[1] - b[1]) * 0.4], S * 0.1]]),
     ...([r.legs.l, r.legs.r] as Limb[]).flatMap(([a, b, c]): [P, P, number][] => [[[a[0] + (b[0] - a[0]) * 0.45, a[1] + (b[1] - a[1]) * 0.45], b, S * 0.08], [b, c, S * 0.1]]),
     ...(r.extra ?? []).map((e): [P, P, number] => [[e.a[0] + (e.b[0] - e.a[0]) * 0.3, e.a[1] + (e.b[1] - e.a[1]) * 0.3], e.b, e.r])];
+  const cut = (r.walls ?? []).flatMap((w) => w.slice(1).map((b, i): [P, P] => [w[i], b]));
+  const far = (x: number, y: number, k: number) => Math.min(...[bones[k], ...(k === 1 ? (r.jaw ?? []) : [])].map(([a, b, rad]) => Math.max(0, dist(x, y, a, b) - rad) + (cut.some(([p, q]) => cross([x, y], foot(x, y, a, b), p, q)) ? S * 0.6 : 0)));
+  return (x: number, y: number, skip: number[] = []) => { const near = bones.map((_, k): [number, number] => [k, skip.includes(k) ? 0 : 1 / (far(x, y, k) + S * 0.035) ** 3.2]).sort((a, b) => b[1] - a[1]).slice(0, USE), sum = near.reduce((a, b) => a + b[1], 0); return near.map(([k, q]): [number, number] => [k, q / sum]); };
+}
+const ARMS = [2, 3, 4, 5];
+type Grip = [number, number][];
+/** Lưới tam giác phủ một ảnh; place đặt mỗi điểm ảnh lên người nhân vật và cho biết nó bám xương nào. */
+function mesh([W, H]: P, place: (x: number, y: number) => { at: P; hold: Grip }): Skin {
+  const cols = Math.ceil(W / STEP), rows = Math.ceil(H / STEP), n = (cols + 1) * (rows + 1);
   const rest = new Float32Array(n * 2), uv = new Float32Array(n * 2), bone = new Uint8Array(n * USE), w = new Float32Array(n * USE), idx = new Uint16Array(cols * rows * 6);
   for (let j = 0, v = 0; j <= rows; j++) for (let i = 0; i <= cols; i++, v++) {
-    const x = Math.min(W, i * STEP), y = Math.min(H, j * STEP); rest.set([x, y], v * 2); uv.set([x / W, y / H], v * 2);
-    const near = bones.map(([a, b, rad], k) => [k, 1 / (Math.max(0, dist(x, y, a, b) - rad) + S * 0.035) ** 3.2]).sort((a, b) => b[1] - a[1]).slice(0, USE), sum = near.reduce((a, b) => a + b[1], 0);
-    near.forEach(([k, q], m) => { bone[v * USE + m] = k; w[v * USE + m] = q / sum; });
+    const x = Math.min(W, i * STEP), y = Math.min(H, j * STEP), { at, hold } = place(x, y);
+    rest.set(at, v * 2); uv.set([x / W, y / H], v * 2); hold.forEach(([k, q], m) => { bone[v * USE + m] = k; w[v * USE + m] = q; });
   }
   for (let j = 0, q = 0; j < rows; j++) for (let i = 0; i < cols; i++, q += 6) { const a = j * (cols + 1) + i, b = a + 1, c = a + cols + 1; idx.set([a, b, c, b, c + 1, c], q); }
   return { cols, rows, rest, uv, idx, bone, w };
+}
+/** Lưới của nhân vật; chỉ tính một lần cho mỗi nhân vật. */
+export function skin(r: Rig): Skin { const hold = grip(r); return mesh(r.size, (x, y) => ({ at: [x, y], hold: hold(x, y, r.split ? ARMS : []) })); }
+/** Lưới của lớp tay: mỗi bên chỉ bám xương của tay bên đó. */
+export function armSkin(r: Rig): Skin { const hold = grip(r), rest = [0, 1, 6, 7, 8, 9, ...(r.extra ?? []).map((_, k) => 10 + k)]; return mesh(r.size, (x, y) => ({ at: [x, y], hold: hold(x, y, [...rest, ...(x < r.neck[0] ? [4, 5] : [2, 3])]) })); }
+/** Các tam giác thuộc phần đầu, để vẽ đầu đè lên cổ áo. */
+export function headOnly(s: Skin): Uint16Array {
+  const own = (v: number) => { let q = 0; for (let m = 0; m < USE; m++) if (s.bone[v * USE + m] === 1) q += s.w[v * USE + m]; return q; };
+  const out: number[] = []; for (let i = 0; i < s.idx.length; i += 3) if (own(s.idx[i]) + own(s.idx[i + 1]) + own(s.idx[i + 2]) > 1.8) out.push(s.idx[i], s.idx[i + 1], s.idx[i + 2]);
+  return new Uint16Array(out);
+}
+
+/** Mốc may đo của một bộ quần áo, tính bằng điểm ảnh của public/art/cloth. Ảnh chụp thẳng, hai tay áo dang ngang. */
+export type Cloth = {
+  size: P; neck: P;
+  /** Nách áo và miệng tay áo bên trái ảnh; bên phải lấy đối xứng. */
+  arm: P; cuff: P;
+  /** Nửa bề dày tay áo, nửa bề ngang thân áo ở ngực, chỗ thắt lưng, gấu áo. */
+  thick: number; half: number; waist: number; hem: number;
+  /** Tay áo dài tới đâu (1 là cổ tay); gấu áo tới đâu (0 là hông, 1 là bàn chân). */
+  reach: number; drop: number;
+};
+const mix = (a: number, b: number, u: number) => a + (b - a) * u, clamp = (u: number) => Math.max(0, Math.min(1, u));
+/** May áo vào người: thân áo bám thân, tay áo bám cánh tay và gập cùng khuỷu. */
+export function tailor(r: Rig, c: Cloth): Skin {
+  const hold = grip(r), wide = (r.body.half * 1.12) / c.half, feet = Math.max(r.legs.l[2][1], r.legs.r[2][1]), end = r.pelvis[1] + (feet - r.pelvis[1]) * c.drop, top = r.neck[1] - 2, belt = mix(r.neck[1], r.pelvis[1], 0.78);
+  const extra = (r.extra ?? []).map((_, k) => 10 + k), legs = [6, 7, 8, 9];
+  return mesh(c.size, (x, y) => {
+    const side = x < c.neck[0] ? "l" : "r", sg = side === "l" ? -1 : 1, out = (x - c.neck[0]) * sg, arm0 = Math.abs(c.arm[0] - c.neck[0]), arm1 = Math.abs(c.cuff[0] - c.neck[0]);
+    const ty = y < c.waist ? mix(top, belt, (y - c.neck[1]) / (c.waist - c.neck[1])) : mix(belt, end, (y - c.waist) / Math.max(1, c.hem - c.waist)), body: P = [mix(r.neck[0], r.pelvis[0], clamp((ty - top) / (r.pelvis[1] - top))) + (x - c.neck[0]) * wide, ty];
+    // u: vị trí dọc tay áo; along: điểm tương ứng trên cánh tay nhân vật.
+    const [a, b, h] = r.arms[side], u = (out - arm0) / Math.max(1, arm1 - arm0), L1 = Math.hypot(b[0] - a[0], b[1] - a[1]), L2 = Math.hypot(h[0] - b[0], h[1] - b[1]), d = u * c.reach * (L1 + L2) * 0.92, first = d < L1, [p, q, len, from]: [P, P, number, number] = first ? [a, b, L1, 0] : [b, h, L2, L1];
+    const dx = (q[0] - p[0]) / len, dy = (q[1] - p[1]) / len, cy = mix(c.arm[1], c.cuff[1], clamp(u)), off = ((y - cy) / c.thick) * r.body.arm * 1.25, sleeve: P = [p[0] + dx * (d - from) - dy * off * sg, p[1] + dy * (d - from) + dx * off * sg];
+    const near = Math.abs(y - cy) < c.thick * 1.7 ? clamp((out - arm0 * 0.82) / (arm0 * 0.36)) : 0, k = near * near * (3 - 2 * near), at: P = [mix(body[0], sleeve[0], k), mix(body[1], sleeve[1], k)];
+    const grab = hold(at[0], at[1], [1, ...extra, ...(k > 0.5 ? [0, ...legs] : [2, 3, 4, 5]).filter(() => k > 0.95 || k < 0.05)]);
+    return { at, hold: grab };
+  });
 }
 
 /** Ma trận của từng xương ở một tư thế: thân, đầu, tay trái (2), tay phải (2), chân trái (2), chân phải (2), rồi phần thêm. */
@@ -68,8 +123,8 @@ export function bonesAt(r: Rig, p: Pose): M[] {
 }
 
 /** Vị trí mới của mọi điểm lưới, kể cả chớp mắt và mấp máy miệng. */
-export function deform(r: Rig, s: Skin, p: Pose, bones: M[], out: Float32Array) {
-  const spots = [...(p.blink < 1 ? r.eyes.at.map((at) => ({ at, rx: r.eyes.rx, ry: r.eyes.ry, k: p.blink })) : []), ...(r.mouth && p.mouth < 1 ? [{ ...r.mouth, k: p.mouth }] : [])];
+export function deform(r: Rig, s: Skin, p: Pose, bones: M[], out: Float32Array, face = true) {
+  const spots = !face ? [] : [...(p.blink < 1 ? r.eyes.at.map((at) => ({ at, rx: r.eyes.rx, ry: r.eyes.ry, k: p.blink })) : []), ...(r.mouth && p.mouth < 1 ? [{ ...r.mouth, k: p.mouth }] : [])];
   for (let v = 0; v < s.rest.length / 2; v++) {
     const x = s.rest[v * 2]; let y = s.rest[v * 2 + 1];
     for (const e of spots) { const d = Math.hypot((x - e.at[0]) / e.rx, (y - e.at[1]) / e.ry); if (d < 1.4) y = e.at[1] + (y - e.at[1]) * (1 - (1 - e.k) * Math.min(1, (1.4 - d) / 0.35)); }

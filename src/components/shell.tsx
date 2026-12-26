@@ -9,6 +9,7 @@ import { Loading, Note } from "./ui";
 export const NAV: { href: string; e: string; vi: string; en: string; young?: boolean; main?: boolean; kid?: boolean }[] = [
   { href: "/hoc", e: "🏠", vi: "Trang của tôi", en: "Home", young: true, main: true }, { href: "/ban-do", e: "🗺️", vi: "Bản đồ", en: "Map", young: true, main: true },
   { href: "/tro-choi", e: "🎲", vi: "Trò chơi", en: "Games", young: true, main: true }, { href: "/truyen", e: "📚", vi: "Truyện & video", en: "Stories", young: true, main: true },
+  { href: "/be-2-3-tuoi", e: "🐣", vi: "Bé 2–3 tuổi", en: "Ages 2–3", young: true, kid: true },
   { href: "/ngoi-nha", e: "🏡", vi: "Ngôi nhà mơ ước", en: "Dream house", young: true, kid: true },
   { href: "/cua-hang", e: "🛍️", vi: "Cửa hàng", en: "Shop", young: true, kid: true }, { href: "/xep-hang", e: "🏆", vi: "Xếp hạng", en: "Ranking", young: true, kid: true },
   { href: "/lo-trinh", e: "🪜", vi: "Lộ trình", en: "Roadmap" }, { href: "/giao-vien", e: "💬", vi: "Trò chuyện", en: "Conversation" }, { href: "/phat-am", e: "👄", vi: "Phát âm", en: "Pronunciation" },
@@ -16,7 +17,7 @@ export const NAV: { href: string; e: string; vi: string; en: string; young?: boo
   { href: "/doc-viet", e: "✏️", vi: "Đọc & viết", en: "Read & write" }, { href: "/kiem-tra", e: "✅", vi: "Kiểm tra", en: "Tests" }, { href: "/luyen-thi", e: "🎓", vi: "Luyện thi", en: "Exams" }, { href: "/tien-bo", e: "📈", vi: "Tiến bộ", en: "Progress" },
 ];
 const ADULT_MAIN = ["/hoc", "/lo-trinh", "/giao-vien", "/tu-vung"];
-const PUBLIC = ["/", "/dang-nhap", "/dat-lai-mat-khau", "/quyen-rieng-tu", "/nguon-anh"];
+const PUBLIC = ["/", "/dang-nhap", "/dat-lai-mat-khau", "/quyen-rieng-tu", "/nguon-anh", "/be-2-3-tuoi"];
 const NO_LEARNER = ["/bat-dau", "/ho-so", "/quan-tri", "/phu-huynh"];
 
 export function Shell({ children }: { children: React.ReactNode }) {
