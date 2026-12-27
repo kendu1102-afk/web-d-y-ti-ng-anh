@@ -516,6 +516,23 @@ export const PHOTOS: Record<string, [file: string, by: string, url: string, lice
   "cause": ["cause", "Bé Học Tốt", "", "AI"],
   "ignore": ["ignore", "Bé Học Tốt", "", "AI"],
   "turn down": ["turn-down", "Bé Học Tốt", "", "AI"],
+  "complain": ["complain", "Bé Học Tốt", "", "AI"],
+  "manager": ["manager", "Bé Học Tốt", "", "AI"],
+  "luckily": ["luckily", "Bé Học Tốt", "", "AI"],
+  "feasible": ["feasible", "Bé Học Tốt", "", "AI"],
+  "drawback": ["drawback", "Bé Học Tốt", "", "AI"],
+  "average": ["average", "Bé Học Tốt", "", "AI"],
+  "agenda": ["agenda", "Bé Học Tốt", "", "AI"],
+  "warranty": ["warranty", "Bé Học Tốt", "", "AI"],
+  "unemployment": ["unemployment", "Bé Học Tốt", "", "AI"],
+  "creative": ["creative", "Bé Học Tốt", "", "AI"],
+  "claim": ["claim", "Bé Học Tốt", "", "AI"],
+  "convince": ["convince", "Bé Học Tốt", "", "AI"],
+  "arguably": ["arguably", "Bé Học Tốt", "", "AI"],
+  "compelling": ["compelling", "Bé Học Tốt", "", "AI"],
+  "nuance": ["nuance", "Bé Học Tốt", "", "AI"],
+  "eloquent": ["eloquent", "Bé Học Tốt", "", "AI"],
+  "tribute": ["tribute", "Bé Học Tốt", "", "AI"],
 };
 
 /** Ảnh thật cho món đồ sưu tập và mảnh ghép, theo emoji của món. */
