@@ -12,6 +12,6 @@ export default function Credits() {
     <p>Giọng đọc tiếng Việt thu sẵn ở phần Bé 2–3 tuổi do máy tạo bằng <a className={A} href="https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000">Piper, giọng vais1000</a>, từ bộ dữ liệu <a className={A} href="https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus">VAIS-1000</a> (<a className={A} href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
     <p>{list.length} ảnh minh họa từ vựng và đồ sưu tập có nguồn dưới đây: phần lớn là ảnh chụp thật, một số do AI tạo và được ghi rõ. Ảnh đã được cắt vuông và thu nhỏ. Người trong ảnh không liên quan tới website.</p>
     <ul className="grid gap-2 sm:grid-cols-2">{list.map(([word, [file, by, url, license]]) => <li key={file} className="card flex items-center gap-3 !p-2"><img src={`/photo/${file}.webp`} alt="" loading="lazy" width={52} height={52} className="rounded-lg" />
-      <span className="min-w-0 text-sm"><b>{word}</b><br />{license === "AI" ? "Ảnh do AI (Gemini) tạo" : <><a className={`${A} break-words`} href={url}>{by || "Tác giả trên trang gốc"}</a> · <a className={A} href={LICENSE[license]}>{license}</a></>}</span></li>)}</ul>
+      <span className="min-w-0 text-sm"><b>{word}</b><br />{license === "AI" ? (by === "Gemini" ? "Ảnh do AI (Gemini) tạo" : "Hình vẽ do AI tạo") : <><a className={`${A} break-words`} href={url}>{by || "Tác giả trên trang gốc"}</a> · <a className={A} href={LICENSE[license]}>{license}</a></>}</span></li>)}</ul>
   </main>;
 }
