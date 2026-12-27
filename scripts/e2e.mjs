@@ -61,7 +61,11 @@ async function password() {
   ok("Quên mật khẩu: phụ huynh không tạo được đường dẫn quản trị", (await a.call("/api/admin/reset", "POST", { email: mail, password: "matkhau123" })).s === 403);
   await auth(adm, { action: "login", email: "admin@demo.vn", password: "admin1234" });
   ok("Quên mật khẩu: quản trị phải nhập đúng mật khẩu của mình", (await adm.call("/api/admin/reset", "POST", { email: mail, password: "sai" })).s === 401);
-  const p = await open(adm, ""); await p.goto(`${B}/quan-tri`); await p.getByRole("button", { name: "Đặt lại mật khẩu" }).click(); await p.getByLabel("Email của tài khoản").fill(mail); await p.getByLabel("Mật khẩu quản trị của bạn").fill("admin1234"); await p.getByRole("button", { name: "Tạo đường dẫn" }).click(); const link = await p.locator("main code").innerText(); if (SHOT) await p.screenshot({ path: `${SHOT}/reset-admin.png` });
+  ok("Tài khoản: phụ huynh không xem được danh sách", (await a.call("/api/admin/users")).s === 403);
+  const list = (await adm.call("/api/admin/users")).j;
+  ok("Tài khoản: quản trị thấy tài khoản mới, không lộ mật khẩu", list.users.some((u) => u.email === mail) && !/hash|password/.test(JSON.stringify(list)));
+  const p = await open(adm, ""); await p.goto(`${B}/quan-tri`); await p.getByRole("button", { name: "Tài khoản đăng ký" }).click(); await p.getByLabel("Tìm theo email").fill(mail); ok("Tài khoản: tìm theo email trên trang quản trị", await p.getByRole("cell", { name: mail }).waitFor({ timeout: 5000 }).then(() => true, () => false)); if (SHOT) await p.screenshot({ path: `${SHOT}/users-admin.png` });
+  await p.getByRole("button", { name: "Đặt lại mật khẩu" }).click(); await p.getByLabel("Email của tài khoản").fill(mail); await p.getByLabel("Mật khẩu quản trị của bạn").fill("admin1234"); await p.getByRole("button", { name: "Tạo đường dẫn" }).click(); const link = await p.locator("main code").innerText(); if (SHOT) await p.screenshot({ path: `${SHOT}/reset-admin.png` });
   const other = (await adm.call("/api/admin/reset", "POST", { email: mail, password: "admin1234" })).j.token;
   ok("Quên mật khẩu: mã sai bị từ chối", (await auth(x, { action: "reset", token: "x".repeat(43), password: "matkhaumoi1" })).s === 400);
   const r = await open(b, "", 390, 844); await r.goto(link); await r.getByLabel("Mật khẩu mới", { exact: false }).first().fill("matkhaumoi1"); await r.getByLabel("Nhập lại mật khẩu mới").fill("khacnhau1"); await r.getByLabel("Mã PIN phụ huynh mới").fill("1357"); await r.getByRole("button", { name: "Lưu mật khẩu mới" }).click();
