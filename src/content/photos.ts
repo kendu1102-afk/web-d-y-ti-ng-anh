@@ -639,6 +639,7 @@ export const PHOTOS: Record<string, [file: string, by: string, url: string, lice
   "footnote": ["footnote", "Bé Học Tốt", "", "AI"],
   "reconcile": ["reconcile", "Bé Học Tốt", "", "AI"],
   "pretentious": ["pretentious", "Bé Học Tốt", "", "AI"],
+  "discredit": ["discredit", "Bé Học Tốt", "", "AI"],
 };
 
 /** Ảnh thật cho món đồ sưu tập và mảnh ghép, theo emoji của món. */
