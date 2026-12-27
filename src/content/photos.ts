@@ -597,6 +597,21 @@ export const PHOTOS: Record<string, [file: string, by: string, url: string, lice
   "quibble": ["quibble", "Bé Học Tốt", "", "AI"],
   "allude": ["allude", "Bé Học Tốt", "", "AI"],
   "poignant": ["poignant", "Bé Học Tốt", "", "AI"],
+  "tacit": ["tacit", "Bé Học Tốt", "", "AI"],
+  "coherent": ["coherent", "Bé Học Tốt", "", "AI"],
+  "omit": ["omit", "Bé Học Tốt", "", "AI"],
+  "intuition": ["intuition", "Bé Học Tốt", "", "AI"],
+  "irony": ["irony", "Bé Học Tốt", "", "AI"],
+  "motif": ["motif", "Bé Học Tốt", "", "AI"],
+  "plausible": ["plausible", "Bé Học Tốt", "", "AI"],
+  "coin a word": ["coin-a-word", "Bé Học Tốt", "", "AI"],
+  "slang": ["slang", "Bé Học Tốt", "", "AI"],
+  "purist": ["purist", "Bé Học Tốt", "", "AI"],
+  "ultimatum": ["ultimatum", "Bé Học Tốt", "", "AI"],
+  "goodwill": ["goodwill", "Bé Học Tốt", "", "AI"],
+  "pun": ["pun", "Bé Học Tốt", "", "AI"],
+  "punchline": ["punchline", "Bé Học Tốt", "", "AI"],
+  "deadpan": ["deadpan", "Bé Học Tốt", "", "AI"],
 };
 
 /** Ảnh thật cho món đồ sưu tập và mảnh ghép, theo emoji của món. */
