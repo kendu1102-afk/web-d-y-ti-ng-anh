@@ -507,6 +507,15 @@ export const PHOTOS: Record<string, [file: string, by: string, url: string, lice
   "workforce": ["workforce", "NCDOTcommunications", "https://www.flickr.com/photos/ncdot/5809203436", "CC BY 2.0"],
   "yo-yo": ["yo-yo", "Charles Thompson", "https://www.flickr.com/photos/charlietphoto/2400029924", "CC BY 2.0"],
   "zebra": ["zebra", "Alex V", "https://unsplash.com/photos/ujcmPPxhxT8", "Unsplash"],
+  "improve": ["improve", "Bé Học Tốt", "", "AI"],
+  "give up": ["give-up", "Bé Học Tốt", "", "AI"],
+  "realise": ["realise", "Bé Học Tốt", "", "AI"],
+  "guarantee": ["guarantee", "Bé Học Tốt", "", "AI"],
+  "responsible": ["responsible", "Bé Học Tốt", "", "AI"],
+  "blame": ["blame", "Bé Học Tốt", "", "AI"],
+  "cause": ["cause", "Bé Học Tốt", "", "AI"],
+  "ignore": ["ignore", "Bé Học Tốt", "", "AI"],
+  "turn down": ["turn-down", "Bé Học Tốt", "", "AI"],
 };
 
 /** Ảnh thật cho món đồ sưu tập và mảnh ghép, theo emoji của món. */

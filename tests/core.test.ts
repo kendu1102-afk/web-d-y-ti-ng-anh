@@ -23,7 +23,7 @@ const lessons = ALL_CONTENT.filter((c) => c.kind === "lesson");
 describe("hình minh họa", () => {
   it("mỗi ảnh có tệp, tác giả, nguồn, giấy phép và gắn với một từ có thật", () => {
     const words = new Set(lessons.flatMap((l) => (l.data as Lesson).words.flatMap((w) => [w.en, w.anim ?? ""])));
-    for (const [word, [file, by, url, license]] of Object.entries(PHOTOS)) { expect(existsSync(`public/photo/${file}.webp`), word).toBe(true); expect(words.has(word), word).toBe(true); expect(by, word).not.toBe(""); expect(url).toMatch(/^https:/); expect(["Unsplash", "CC BY 2.0", "AI"]).toContain(license); }
+    for (const [word, [file, by, url, license]] of Object.entries(PHOTOS)) { expect(existsSync(`public/photo/${file}.webp`), word).toBe(true); expect(words.has(word), word).toBe(true); expect(by, word).not.toBe(""); if (by === "Bé Học Tốt") expect([url, license], word).toEqual(["", "AI"]); else expect(url, word).toMatch(/^https:/); expect(["Unsplash", "CC BY 2.0", "AI"]).toContain(license); }
   });
   it("mọi từ Pre-A1 và A1 đều có ảnh thật, trừ màu và số đếm được", () => {
     const bare = lessons.filter((l) => l.level === "pre-a1" || l.level === "a1").flatMap((l) => (l.data as Lesson).words).filter((w) => !w.color && !w.num && !PHOTOS[w.en] && !(w.anim && PHOTOS[w.anim]));
