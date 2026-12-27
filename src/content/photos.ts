@@ -555,6 +555,17 @@ export const PHOTOS: Record<string, [file: string, by: string, url: string, lice
   "offend": ["offend", "Bé Học Tốt", "", "AI"],
   "delegate": ["delegate", "Bé Học Tốt", "", "AI"],
   "constructive": ["constructive", "Bé Học Tốt", "", "AI"],
+  "accountable": ["accountable", "Bé Học Tốt", "", "AI"],
+  "oversight": ["oversight", "Bé Học Tốt", "", "AI"],
+  "bias": ["bias", "Bé Học Tốt", "", "AI"],
+  "limitation": ["limitation", "Bé Học Tốt", "", "AI"],
+  "imply": ["imply", "Bé Học Tốt", "", "AI"],
+  "undertone": ["undertone", "Bé Học Tốt", "", "AI"],
+  "empower": ["empower", "Bé Học Tốt", "", "AI"],
+  "integrity": ["integrity", "Bé Học Tốt", "", "AI"],
+  "conscience": ["conscience", "Bé Học Tốt", "", "AI"],
+  "literally": ["literally", "Bé Học Tốt", "", "AI"],
+  "convey": ["convey", "Bé Học Tốt", "", "AI"],
 };
 
 /** Ảnh thật cho món đồ sưu tập và mảnh ghép, theo emoji của món. */
